@@ -50,10 +50,19 @@ Code Apache-2.0; text and derived tables CC BY 4.0.
   (level, relative to trend, log), and grades whether the rise disappears on a
   proportional scale. A follow-up (0.8.1) will apply the same change to the authors' own
   published code and data (doi:10.5281/zenodo.20185245).
+- Note to 0.8.0, the size of the scale effect on national data:
+  [docs/scale-arithmetic.md](docs/scale-arithmetic.md) (2026-12-02). With the authors'
+  1960-2019 linear detrend, US trend yield is 1.63 times higher at the last window's
+  midpoint than at the first's (1.45 between 2012 and the mean of 1983 and 1988). A
+  reported level rise of about 1.20 would then mean that the share of the crop lost per
+  degree day fell by roughly 17-27%. In 1983 and 2012 the crop lost the same 22% of
+  trend yield, but 2012's loss in tonnes was 52% larger. This is arithmetic, not the
+  graded test, and adds no prediction.
 - Data: USDA NASS Quick Stats county corn and soybean yields (public domain), NOAA
   nClimGrid-Daily county averages, and the 2020 Census county gazetteer. State adoption
   groups and the dryland/irrigated adoption gap come from USDA ERS (EIB-204, 2019; 2016
-  ARMS; Chart of Note, 29 July 2019).
+  ARMS; Chart of Note, 29 July 2019). The national note uses FAO maize yields as
+  processed by Our World in Data (CC BY 4.0).
 - Model: log yield on growing and extreme degree days (single sine; 29 °C for corn,
   30 °C for soybeans) and precipitation, with county-by-era fixed effects,
   state-by-era quadratic trends, three eras (1951-1980, 1981-2010, 2011-2025) and
@@ -87,7 +96,7 @@ Code Apache-2.0; text and derived tables CC BY 4.0.
 
 ```
 pip install numpy
-python -m unittest -v test_cornheat test_soyheat test_dtstate test_irrpractice test_rcheck test_ldiff test_ldiff_yu test_rcx
+python -m unittest -v test_cornheat test_soyheat test_dtstate test_irrpractice test_rcheck test_ldiff test_ldiff_yu test_rcx test_scale_arith
 python run_cornheat.py --data-dir /data --out-dir /out
 python soyheat.py --data-dir /data --out-dir /out
 python dtstate.py --data-dir /data --out-dir /out
@@ -96,6 +105,7 @@ python rcheck.py --data-dir /data --out-dir /out
 python ldiff.py --data-dir /data --out-dir /out
 python ldiff_yu.py --data-dir /data --out-dir /out
 python rcx.py --data-dir /data --out-dir /out
+python scale_arith.py --out scale_arith_results.json
 ```
 
 The scripts stream the roughly 1 GB NASS bulk file and about 1,600 monthly nClimGrid
@@ -121,6 +131,8 @@ automatic grading of its pre-registered predictions.
 - `ldiff_yu.py`: the same models on Yu et al.'s exact variables and the 0.7.1 grading
 - `rcx.py`: the rolling-window estimator in level, relative and log form and the 0.8.0
   grading (standard library only)
+- `scale_arith.py`: the trend-yield ratio and the shares lost in 1983, 1988 and 2012 on
+  national yields, with the national series embedded (standard library only)
 - `tools/rcz_inspect.py`: structure-only check of the authors' Zenodo archive for 0.8.1
   (file list, table shapes and column names; no values)
 - `fetch_deps.py`, `fetch_deps_dt.py`, `fetch_deps_irr.py`, `fetch_deps_rc.py`,
@@ -128,10 +140,11 @@ automatic grading of its pre-registered predictions.
   at their pre-registration commits; all but the first also refuse to run until their
   pre-registration is public
 - `test_cornheat.py`, `test_soyheat.py`, `test_dtstate.py`, `test_irrpractice.py`,
-  `test_rcheck.py`, `test_ldiff.py`, `test_ldiff_yu.py`, `test_rcx.py`: hand-checked unit
-  tests and synthetic recovery tests
+  `test_rcheck.py`, `test_ldiff.py`, `test_ldiff_yu.py`, `test_rcx.py`,
+  `test_scale_arith.py`: hand-checked unit tests and synthetic recovery tests
 - `inspect_fsa.py` and `docs/`: the structure-only inspector and scoping notes for the
-  FSA practice-yield step, written before any FSA yield was read
+  FSA practice-yield step, written before any FSA yield was read, and the national
+  scale note
 
 ## Prior work this project builds on
 
@@ -149,6 +162,7 @@ Pre-registered, in order: 0.1.0 corn, 0.2.0 soybeans, 0.3.0 adoption groups, 0.4
 dryland versus irrigated (all 2026-11-17), 0.6.0 replication of the June 2026
 rising-sensitivity result (2026-11-19), 0.7.0 reconciliation with the 2021
 falling-sensitivity result (2026-11-20), 0.7.1 the same on Yu et al.'s exact
-variables (2026-11-25) and 0.8.0 the yield-scale test (2026-11-27). The analysis jobs
-are queued for compute and none has run yet. Results will be added here once they
-have. Whichever way they fall, they will not be re-graded.
+variables (2026-11-25) and 0.8.0 the yield-scale test (2026-11-27). On 2026-12-02 a
+note sized the scale effect on national data (docs/scale-arithmetic.md). The county
+analysis jobs are queued for compute and none has run yet. Results will be added here
+once they have. Whichever way they fall, they will not be re-graded.

@@ -61,6 +61,56 @@ class TestNass(unittest.TestCase):
         self.assertEqual(out[("soy", "19001", 2020)], {"yield": 55.0})
         self.assertEqual(out[("corn", "19001", 2020)], {"yield": 180.0})
 
+    def test_retry_restarts_after_truncated_stream(self):
+        """soyheat-v1 died on a gzip EOFError two minutes into the stream. The
+        first attempt here yields the header and one row and then breaks; the
+        second attempt delivers the whole file. The pass must start over (the
+        `seen` counts come from the complete pass only), sleep once, and report
+        two attempts."""
+        lines = self._lines()
+        calls = []
+
+        def stream(url):
+            calls.append(url)
+            if len(calls) == 1:
+                yield lines[0]
+                yield lines[1]
+                raise EOFError("Compressed file ended before the end-of-stream marker was reached")
+            for ln in lines:
+                yield ln
+
+        slept, logged = [], []
+        recs, conflicts, seen, attempts = S.collect_nass_retry(
+            "u", tries=3, stream=stream, sleep=slept.append, log=lambda *a: logged.append(a))
+        self.assertEqual(attempts, 2)
+        self.assertEqual(calls, ["u", "u"])
+        self.assertEqual(slept, [30])
+        self.assertEqual(len(logged), 1)
+        self.assertEqual(conflicts, 0)
+        self.assertEqual(sorted(recs), [("corn", "19001", 2020), ("soy", "17005", 2021),
+                                        ("soy", "19001", 2020)])
+        self.assertEqual(recs[("soy", "19001", 2020)], {"yield": 55.1})
+        self.assertEqual(seen[S.SOY_YIELD_SHORT], 5)
+
+    def test_retry_gives_up(self):
+        lines = self._lines()
+
+        def stream(url):
+            yield lines[0]
+            raise OSError("connection reset")
+
+        slept = []
+        with self.assertRaises(RuntimeError):
+            S.collect_nass_retry("u", tries=3, stream=stream, sleep=slept.append, log=lambda *a: None)
+        self.assertEqual(slept, [30, 60])
+
+    def test_retry_does_not_catch_parse_errors(self):
+        def stream(url):
+            yield "NOT\tA\tNASS\tHEADER\n"
+
+        with self.assertRaises(KeyError):
+            S.collect_nass_retry("u", tries=3, stream=stream, sleep=lambda s: None, log=lambda *a: None)
+
 
 class TestWeatherHelpers(unittest.TestCase):
     def test_accumulate_rows(self):
@@ -76,15 +126,12 @@ class TestWeatherHelpers(unittest.TestCase):
         self.assertEqual(len(rows[0]), 6 + 41)
 
     def test_ensure_weather_cached(self):
-        d = tempfile.mkdtemp()
-        try:
+        with tempfile.TemporaryDirectory(prefix="mv2-soyheat-test-") as d:
             os.makedirs(os.path.join(d, "weather"))
             for y in (2024, 2025):
                 with open(os.path.join(d, "weather", "w_%d.csv" % y), "w") as fh:
                     fh.write("x\n")
             self.assertEqual(S.ensure_weather(d, 2024, 2025, set()), os.path.join(d, "weather"))
-        finally:
-            shutil.rmtree(d)
 
 
 class TestClassesAndGrades(unittest.TestCase):

@@ -15,14 +15,22 @@
 # unchanged. Weather tables are shared with run_cornheat under
 # <data-dir>/cornheat/weather (same data volume); NASS rows for both crops come
 # from one pass over one bulk file and are cached under <data-dir>/cornheat/soy/.
+#
+# 2026-12-02 (job soyheat-v1 failed): the roughly 1 GB NASS stream was cut short
+# ("Compressed file ended before the end-of-stream marker was reached") after two
+# minutes and the job died. A gzip stream cannot be resumed mid-way, so
+# collect_nass_retry now starts the whole pass again, up to STREAM_TRIES times,
+# on a truncated or dropped connection. Nothing in the model or grading changed.
 
 import argparse
 import csv
+import http.client
 import json
 import math
 import os
 import sys
 import time
+import zlib
 
 import cornheat_data as D
 import run_cornheat as R
@@ -39,6 +47,8 @@ PREFIXES = ("CORN, GRAIN - ", "SOYBEANS - ")
 B_CROP = {"corn": 29, "soy": 30}       # Schlenker-Roberts thresholds
 ERAS = R.ERAS
 log = R.log
+STREAM_TRIES = 4
+STREAM_ERRORS = (EOFError, OSError, http.client.HTTPException, zlib.error)
 
 
 # ------------------------------------------------------------------ NASS
@@ -104,6 +114,27 @@ def collect_nass(records):
     return out, conflicts
 
 
+def collect_nass_retry(url, tries=STREAM_TRIES, stream=None, sleep=time.sleep, log=log):
+    """Stream the bulk file and collect the records. If the stream is cut short
+    or the connection drops (EOFError from gzip, OSError incl. URLError,
+    http.client errors, zlib errors), start the whole pass again: a gzip stream
+    cannot be resumed mid-way. Waits 30 s, 60 s, ... between attempts. Returns
+    (records, conflicts, seen, attempts); raises RuntimeError after `tries`."""
+    stream = D.stream_nass if stream is None else stream
+    last = None
+    for k in range(1, tries + 1):
+        seen = {}
+        try:
+            recs, conflicts = collect_nass(nass_filter_multi(stream(url), seen=seen))
+            return recs, conflicts, seen, k
+        except STREAM_ERRORS as e:
+            last = e
+            log("nass2: stream failed on attempt %d/%d: %r" % (k, tries, e))
+            if k < tries:
+                sleep(30 * k)
+    raise RuntimeError("nass2: stream failed %d times; last error: %r" % (tries, last))
+
+
 def stage_nass_two(sdir, out):
     path = os.path.join(sdir, "nass_cornsoy_county.tsv")
     if os.path.exists(path):
@@ -120,14 +151,13 @@ def stage_nass_two(sdir, out):
     if not url:
         raise SystemExit("nass2: no qs.crops file found on the listing page")
     log("nass2: streaming", url)
-    seen = {}
-    recs, conflicts = collect_nass(nass_filter_multi(D.stream_nass(url), seen=seen))
+    recs, conflicts, seen, attempts = collect_nass_retry(url)
     by_crop = {}
     for (crop, f, y), c in recs.items():
         if "yield" in c:
             by_crop[crop] = by_crop.get(crop, 0) + 1
     meta = {"source_url": url, "county_years_with_yield": by_crop,
-            "duplicate_conflicts": conflicts,
+            "duplicate_conflicts": conflicts, "stream_attempts": attempts,
             "yield_short_descs_seen": dict(sorted(seen.items(), key=lambda kv: -kv[1])[:40])}
     with open(os.path.join(out, "nass2_meta.json"), "w") as fh:
         json.dump(meta, fh, indent=1)
@@ -142,7 +172,7 @@ def stage_nass_two(sdir, out):
     os.replace(tmp, path)
     with open(os.path.join(sdir, "nass2_meta.json"), "w") as fh:
         json.dump(meta, fh, indent=1)
-    log("nass2:", by_crop, "conflicts", conflicts)
+    log("nass2:", by_crop, "conflicts", conflicts, "attempts", attempts)
     return path
 
 

@@ -65,10 +65,19 @@ Code Apache-2.0; text and derived tables CC BY 4.0.
   degree day fell by roughly 17-27%. In 1983 and 2012 the crop lost the same 22% of
   trend yield, but 2012's loss in tonnes was 52% larger. This is arithmetic, not the
   graded test, and adds no prediction.
+- Second note to 0.8.0, the limits of the scale explanation:
+  [docs/scale-arithmetic-lobell.md](docs/scale-arithmetic-lobell.md) (2026-12-02). Two
+  other papers report rising maize sensitivity to **water stress**. Lobell et al. (Science
+  2014) report VPD sensitivity in percent per kPa, which is already proportional, so yield
+  scale cannot produce their rise. For Lobell, Deines & Di Tommaso (Nature Food 2020), whose
+  unit we could not confirm, a level unit would let trend growth (1.285 times over
+  1999-2018) explain a little over half of the 55% rise in log terms, leaving a
+  proportional rise of about 20%. The scale explanation, if 0.8.0 supports it, reconciles
+  the two **heat** findings only. It does not show that corn became less sensitive to drought.
 - Data: USDA NASS Quick Stats county corn and soybean yields (public domain), NOAA
   nClimGrid-Daily county averages, and the 2020 Census county gazetteer. State adoption
   groups and the dryland/irrigated adoption gap come from USDA ERS (EIB-204, 2019; 2016
-  ARMS; Chart of Note, 29 July 2019). The national note uses FAO maize yields as
+  ARMS; Chart of Note, 29 July 2019). The national notes use FAO maize yields as
   processed by Our World in Data (CC BY 4.0).
 - Model: log yield on growing and extreme degree days (single sine; 29 °C for corn,
   30 °C for soybeans) and precipitation, with county-by-era fixed effects,
@@ -103,7 +112,7 @@ Code Apache-2.0; text and derived tables CC BY 4.0.
 
 ```
 pip install numpy
-python -m unittest -v test_cornheat test_soyheat test_dtstate test_irrpractice test_rcheck test_ldiff test_ldiff_yu test_rcx test_scale_arith test_results_digest
+python -m unittest -v test_cornheat test_soyheat test_dtstate test_irrpractice test_rcheck test_ldiff test_ldiff_yu test_rcx test_scale_arith test_lobell_scale test_results_digest
 python run_cornheat.py --data-dir /data --out-dir /out
 python soyheat.py --data-dir /data --out-dir /out
 python dtstate.py --data-dir /data --out-dir /out
@@ -113,6 +122,7 @@ python ldiff.py --data-dir /data --out-dir /out
 python ldiff_yu.py --data-dir /data --out-dir /out
 python rcx.py --data-dir /data --out-dir /out
 python scale_arith.py --out scale_arith_results.json
+python lobell_scale.py --out lobell_scale_results.json
 python results_digest.py --results docs/results/cornheat_results.json --irr docs/results/irrpractice_results.json --out docs/results/cornheat_digest.json
 ```
 
@@ -143,6 +153,9 @@ automatic grading of its pre-registered predictions. Finished results are copied
   grading (standard library only)
 - `scale_arith.py`: the trend-yield ratio and the shares lost in 1983, 1988 and 2012 on
   national yields, with the national series embedded (standard library only)
+- `lobell_scale.py`: the same arithmetic for the 1999-2018 window of Lobell, Deines & Di
+  Tommaso (2020) and the proportional check for Lobell et al. (2014) (standard library;
+  imports `scale_arith.py`)
 - `results_digest.py`: the derived figures quoted in the result notes (percent per degree
   day, era ratios, rolling-window means), with the raw numbers embedded and checked
   against `docs/results/*.json` (standard library only)
@@ -154,11 +167,11 @@ automatic grading of its pre-registered predictions. Finished results are copied
   pre-registration is public
 - `test_cornheat.py`, `test_soyheat.py`, `test_dtstate.py`, `test_irrpractice.py`,
   `test_rcheck.py`, `test_ldiff.py`, `test_ldiff_yu.py`, `test_rcx.py`,
-  `test_scale_arith.py`, `test_results_digest.py`: hand-checked unit tests and synthetic
-  recovery tests
+  `test_scale_arith.py`, `test_lobell_scale.py`, `test_results_digest.py`: hand-checked
+  unit tests and synthetic recovery tests
 - `inspect_fsa.py` and `docs/`: the structure-only inspector and scoping notes for the
-  FSA practice-yield step, written before any FSA yield was read, the national scale
-  note, and the result notes with their results files under `docs/results/`
+  FSA practice-yield step, written before any FSA yield was read, the two national scale
+  notes, and the result notes with their results files under `docs/results/`
 
 ## Prior work this project builds on
 
@@ -168,7 +181,8 @@ Miao & Khanna (Scientific Reports 2021); Raghuram & Coffel (Environmental Resear
 2026; code and data doi:10.5281/zenodo.20185245, CC BY 4.0); Zhao et al. (Nature Food 2026,
 crop-specific heat thresholds); Ghanem, Pretis & Schuurman (arXiv:2607.22028, 2026, on
 long-difference versus fixed-effects comparisons); Valente (SSRN 6898120, 2026, county
-differences in corn's heat losses from long differences); Lobell, Deines & Di Tommaso
+differences in corn's heat losses from long differences); Lobell et al. (Science 2014,
+rising sensitivity to vapour pressure deficit 1995-2012); Lobell, Deines & Di Tommaso
 (Nature Food 2020, rising drought sensitivity 1999-2018); Butler & Huybers (Nature Climate
 Change 2013; PNAS 2018).
 
@@ -178,8 +192,9 @@ Pre-registered, in order: 0.1.0 corn, 0.2.0 soybeans, 0.3.0 adoption groups, 0.4
 dryland versus irrigated (all 2026-11-17), 0.6.0 replication of the June 2026
 rising-sensitivity result (2026-11-19), 0.7.0 reconciliation with the 2021
 falling-sensitivity result (2026-11-20), 0.7.1 the same on Yu et al.'s exact
-variables (2026-11-25) and 0.8.0 the yield-scale test (2026-11-27). On 2026-12-02 a
-note sized the scale effect on national data (docs/scale-arithmetic.md).
+variables (2026-11-25) and 0.8.0 the yield-scale test (2026-11-27). On 2026-12-02 two
+notes sized the scale effect on national data (docs/scale-arithmetic.md) and set its
+limits against the two Lobell findings (docs/scale-arithmetic-lobell.md).
 
 Graded on 2026-12-02, as the code graded them and without re-grading:
 

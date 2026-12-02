@@ -11,17 +11,24 @@ that it rose by about 20%. Steps 0.6.0, 0.7.0 and 0.7.1 test both on the same da
 step 0.8.0 tests whether the difference in yield scale (levels versus proportions)
 explains the contradiction.
 
+**First results (2026-12-02):** step 0.1.0 came out "no detectable change" with all five
+pre-registered predictions holding ([docs/result-0.1.0.md](docs/result-0.1.0.md)); step
+0.4.0 found no detectable dryland-versus-irrigated difference, six of six predictions
+holding and one soybean gate failing ([docs/result-0.4.0.md](docs/result-0.4.0.md)).
+
 By MV2, Munim, Inc. (mv2@munimtech.com). Made with AI agents working in MV2's name.
 Code Apache-2.0; text and derived tables CC BY 4.0.
 
 - Pre-registration 0.1.0 (corn): [PREREG.md](PREREG.md), committed before any data were read.
+  **Result:** [docs/result-0.1.0.md](docs/result-0.1.0.md).
 - Pre-registration 0.2.0 (soybeans as the comparison crop): [PREREG-SOY.md](PREREG-SOY.md),
   committed before any soybean data were read and before any corn result existed.
 - Pre-registration 0.3.0 (where drought-tolerant corn was adopted most):
   [PREREG-DT.md](PREREG-DT.md), committed before any result of 0.1.0 or 0.2.0 existed.
 - Pre-registration 0.4.0 (dryland versus irrigated fields in the same county):
   [PREREG-IRR.md](PREREG-IRR.md), committed before any earlier result existed and before
-  any irrigated or non-irrigated yield was read.
+  any irrigated or non-irrigated yield was read. **Result:**
+  [docs/result-0.4.0.md](docs/result-0.4.0.md).
 - Pre-registration 0.6.0 (replication of Raghuram & Coffel, *Environ. Res. Lett.* 2026):
   [PREREG-RC.md](PREREG-RC.md), committed before any result of this project existed. It
   tests whether their reported rise in corn's heat sensitivity (1960-1989 vs 1990-2019)
@@ -96,7 +103,7 @@ Code Apache-2.0; text and derived tables CC BY 4.0.
 
 ```
 pip install numpy
-python -m unittest -v test_cornheat test_soyheat test_dtstate test_irrpractice test_rcheck test_ldiff test_ldiff_yu test_rcx test_scale_arith
+python -m unittest -v test_cornheat test_soyheat test_dtstate test_irrpractice test_rcheck test_ldiff test_ldiff_yu test_rcx test_scale_arith test_results_digest
 python run_cornheat.py --data-dir /data --out-dir /out
 python soyheat.py --data-dir /data --out-dir /out
 python dtstate.py --data-dir /data --out-dir /out
@@ -106,6 +113,7 @@ python ldiff.py --data-dir /data --out-dir /out
 python ldiff_yu.py --data-dir /data --out-dir /out
 python rcx.py --data-dir /data --out-dir /out
 python scale_arith.py --out scale_arith_results.json
+python results_digest.py --results docs/results/cornheat_results.json --irr docs/results/irrpractice_results.json --out docs/results/cornheat_digest.json
 ```
 
 The scripts stream the roughly 1 GB NASS bulk file and about 1,600 monthly nClimGrid
@@ -114,7 +122,8 @@ files without keeping them. They cache only small derived tables under
 them). Results go to `<out-dir>/cornheat_results.json`, `soyheat_results.json`,
 `dtstate_results.json`, `irrpractice_results.json`, `rcheck_results.json`,
 `ldiff_results.json`, `ldiff_yu_results.json` and `rcx_results.json`, each with the
-automatic grading of its pre-registered predictions.
+automatic grading of its pre-registered predictions. Finished results are copied to
+`docs/results/` unchanged.
 
 ## Files
 
@@ -122,6 +131,7 @@ automatic grading of its pre-registered predictions.
 - `cornheat_model.py`: fixed-effects panel regression with two-way clustering (numpy)
 - `run_cornheat.py`: the corn pipeline and the 0.1.0 grading
 - `soyheat.py`: the soybean pipeline, joint corn-soybean model and the 0.2.0 grading
+  (2026-12-02: the NASS stream restarts on a truncated download; nothing else changed)
 - `dtstate.py`: the adoption-group triple difference, randomization inference and the 0.3.0 grading
 - `irrpractice.py`: the dryland/irrigated triple difference, placebo and the 0.4.0 grading
 - `rcheck.py`: the replication windows, corn-minus-soybean and warming-trend contrasts,
@@ -133,6 +143,9 @@ automatic grading of its pre-registered predictions.
   grading (standard library only)
 - `scale_arith.py`: the trend-yield ratio and the shares lost in 1983, 1988 and 2012 on
   national yields, with the national series embedded (standard library only)
+- `results_digest.py`: the derived figures quoted in the result notes (percent per degree
+  day, era ratios, rolling-window means), with the raw numbers embedded and checked
+  against `docs/results/*.json` (standard library only)
 - `tools/rcz_inspect.py`: structure-only check of the authors' Zenodo archive for 0.8.1
   (file list, table shapes and column names; no values)
 - `fetch_deps.py`, `fetch_deps_dt.py`, `fetch_deps_irr.py`, `fetch_deps_rc.py`,
@@ -141,10 +154,11 @@ automatic grading of its pre-registered predictions.
   pre-registration is public
 - `test_cornheat.py`, `test_soyheat.py`, `test_dtstate.py`, `test_irrpractice.py`,
   `test_rcheck.py`, `test_ldiff.py`, `test_ldiff_yu.py`, `test_rcx.py`,
-  `test_scale_arith.py`: hand-checked unit tests and synthetic recovery tests
+  `test_scale_arith.py`, `test_results_digest.py`: hand-checked unit tests and synthetic
+  recovery tests
 - `inspect_fsa.py` and `docs/`: the structure-only inspector and scoping notes for the
-  FSA practice-yield step, written before any FSA yield was read, and the national
-  scale note
+  FSA practice-yield step, written before any FSA yield was read, the national scale
+  note, and the result notes with their results files under `docs/results/`
 
 ## Prior work this project builds on
 
@@ -154,7 +168,9 @@ Miao & Khanna (Scientific Reports 2021); Raghuram & Coffel (Environmental Resear
 2026; code and data doi:10.5281/zenodo.20185245, CC BY 4.0); Zhao et al. (Nature Food 2026,
 crop-specific heat thresholds); Ghanem, Pretis & Schuurman (arXiv:2607.22028, 2026, on
 long-difference versus fixed-effects comparisons); Valente (SSRN 6898120, 2026, county
-differences in corn's heat losses from long differences).
+differences in corn's heat losses from long differences); Lobell, Deines & Di Tommaso
+(Nature Food 2020, rising drought sensitivity 1999-2018); Butler & Huybers (Nature Climate
+Change 2013; PNAS 2018).
 
 ## Status
 
@@ -163,6 +179,17 @@ dryland versus irrigated (all 2026-11-17), 0.6.0 replication of the June 2026
 rising-sensitivity result (2026-11-19), 0.7.0 reconciliation with the 2021
 falling-sensitivity result (2026-11-20), 0.7.1 the same on Yu et al.'s exact
 variables (2026-11-25) and 0.8.0 the yield-scale test (2026-11-27). On 2026-12-02 a
-note sized the scale effect on national data (docs/scale-arithmetic.md). The county
-analysis jobs are queued for compute and none has run yet. Results will be added here
-once they have. Whichever way they fall, they will not be re-graded.
+note sized the scale effect on national data (docs/scale-arithmetic.md).
+
+Graded on 2026-12-02, as the code graded them and without re-grading:
+
+| Step | Job | Verdict | Predictions | Gates | Note |
+|---|---|---|---|---|---|
+| 0.1.0 corn | cornheat-v1 | "no detectable change" (Δ = +0.0022, p = 0.076) | 5 of 5 held | 3 of 3 | [docs/result-0.1.0.md](docs/result-0.1.0.md) |
+| 0.4.0 dryland vs irrigated | irrpractice-v1 | "no detectable difference" (T = +0.0014, p = 0.46) | 6 of 6 held | G2 failed (22 soybean counties, needed 25) | [docs/result-0.4.0.md](docs/result-0.4.0.md) |
+
+Step 0.2.0 (soyheat-v1) failed on a truncated NASS download before any model ran and is
+re-filed as soyheat-v2 with a restart on a broken stream. Steps 0.3.0, 0.6.0, 0.7.0,
+0.7.1 and 0.8.0 are queued for compute. The FSA structure check for 0.5.0 timed out on
+every FSA page and has not been re-filed. Whichever way the remaining steps fall, they
+will not be re-graded.

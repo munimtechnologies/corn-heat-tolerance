@@ -1,0 +1,42 @@
+{
+ "rolling_post_hoc": {
+  "early_mean_edd": -0.00688,
+  "early_starts": [1961, 1966, 1971, 1976],
+  "implied_level_ratio": 1.327,
+  "late_mean_edd": -0.0056,
+  "late_starts": [1991, 1996, 2001, 2006],
+  "least_sensitive_window": [2011, 2025, -0.004554727978563593],
+  "most_sensitive_window": [1981, 1995, -0.0079414880738479],
+  "note": "Post hoc, not pre-registered: means of the 15-year windows inside Raghuram & Coffel's 1960-1989 and 1990-2019 windows, and the ratio a level estimator would show with the national trend-yield ratio.",
+  "pct_change_2011_window_vs_peak": -42.6,
+  "pct_change_late_vs_early": -18.6,
+  "ratio_2011_window_over_peak": 0.574,
+  "ratio_late_over_early": 0.814,
+  "trend_ratio_midpoints": 1.63
+ },
+ "step_0_1_0": {
+  "aprsep_C_minus_B_p": 0.24,
+  "diff_B_minus_A_p": 0.949,
+  "diff_C_minus_B": {"diff": 0.00219664674603057, "p": 0.076, "se": 0.0012367361476402073},
+  "no2012_C_minus_B_p": 0.026,
+  "oos_lambda": 0.831,
+  "oos_lambda_ci95": [0.41, 1.253],
+  "pct_change_B_vs_A": 1.1,
+  "pct_change_C_vs_B": -32.5,
+  "pct_reduction_C_vs_B": 32.5,
+  "pct_reduction_C_vs_B_ci95": [-3.4, 68.4],
+  "pct_yield_lost_per_edd": {"A": 0.668, "B": 0.675, "C": 0.455},
+  "ratio_B_over_A": 1.011,
+  "ratio_C_over_B": 0.675
+ },
+ "step_0_4_0": {
+  "T": 0.001415197023830556,
+  "T_p_year": 0.464,
+  "T_se_year": 0.0019304504759642994,
+  "irrigated_over_dryland_corn_B": 0.285,
+  "irrigated_over_dryland_soy_B": 0.269,
+  "pct_yield_lost_per_edd_B": {"cornH": 0.768, "cornL": 0.219, "soyH": 0.948, "soyL": 0.255},
+  "placebo_T_p_year": 0.931
+ },
+ "_about": "Hand-computed from docs/results/cornheat_results.json and docs/results/irrpractice_results.json on 2026-12-02; regenerate with: python results_digest.py --results docs/results/cornheat_results.json --irr docs/results/irrpractice_results.json --out docs/results/cornheat_digest.json. test_results_digest.py pins these values. CC BY 4.0, MV2, Munim, Inc."
+}

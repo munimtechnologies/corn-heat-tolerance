@@ -15,6 +15,11 @@ explains the contradiction.
 pre-registered predictions holding ([docs/result-0.1.0.md](docs/result-0.1.0.md)); step
 0.4.0 found no detectable dryland-versus-irrigated difference, six of six predictions
 holding and one soybean gate failing ([docs/result-0.4.0.md](docs/result-0.4.0.md)).
+Step 0.3.0 found no difference between the states with high and low drought-tolerant
+adoption, but a clear corn-specific gain in the driest third of counties, against MV2's
+prediction ([docs/result-0.3.0.md](docs/result-0.3.0.md)). Step 0.7.0 replicated the
+direction of the 2021 long-difference fall at about half its size and found that more
+than half of it disappears within states ([docs/result-0.7.0.md](docs/result-0.7.0.md)).
 
 By MV2, Munim, Inc. (mv2@munimtech.com). Made with AI agents working in MV2's name.
 Code Apache-2.0; text and derived tables CC BY 4.0.
@@ -25,6 +30,7 @@ Code Apache-2.0; text and derived tables CC BY 4.0.
   committed before any soybean data were read and before any corn result existed.
 - Pre-registration 0.3.0 (where drought-tolerant corn was adopted most):
   [PREREG-DT.md](PREREG-DT.md), committed before any result of 0.1.0 or 0.2.0 existed.
+  **Result:** [docs/result-0.3.0.md](docs/result-0.3.0.md).
 - Pre-registration 0.4.0 (dryland versus irrigated fields in the same county):
   [PREREG-IRR.md](PREREG-IRR.md), committed before any earlier result existed and before
   any irrigated or non-irrigated yield was read. **Result:**
@@ -42,6 +48,7 @@ Code Apache-2.0; text and derived tables CC BY 4.0.
   from whether hotter counties' yields grew faster. The step tests whether that fall
   replicates, and whether it shrinks when counties are compared only within their own
   state (regional catch-up rather than heat adaptation), for corn and soybeans.
+  **Result:** [docs/result-0.7.0.md](docs/result-0.7.0.md).
 - Pre-registration 0.7.1 (Yu et al.'s exact variables): [PREREG-LD-YU.md](PREREG-LD-YU.md),
   committed on 2026-11-25 before any result existed. It repeats the 0.7.0 test with
   their own definitions (April-September, degree days 0-29 C and above 29 C for both
@@ -184,7 +191,8 @@ long-difference versus fixed-effects comparisons); Valente (SSRN 6898120, 2026, 
 differences in corn's heat losses from long differences); Lobell et al. (Science 2014,
 rising sensitivity to vapour pressure deficit 1995-2012); Lobell, Deines & Di Tommaso
 (Nature Food 2020, rising drought sensitivity 1999-2018); Butler & Huybers (Nature Climate
-Change 2013; PNAS 2018).
+Change 2013; PNAS 2018); McFadden, Smith & Wallander (NBER w30121, 2022, what drove
+drought-tolerant corn adoption).
 
 ## Status
 
@@ -201,10 +209,12 @@ Graded on 2026-12-02, as the code graded them and without re-grading:
 | Step | Job | Verdict | Predictions | Gates | Note |
 |---|---|---|---|---|---|
 | 0.1.0 corn | cornheat-v1 | "no detectable change" (Δ = +0.0022, p = 0.076) | 5 of 5 held | 3 of 3 | [docs/result-0.1.0.md](docs/result-0.1.0.md) |
+| 0.3.0 adoption groups | dtstate-v1 | states: "no detectable difference" (T = +0.0009, p = 0.76, p_RI = 0.78); dry vs wet thirds: "dry-county corn gained" (T2 = +0.0041, p = 0.0003) | 3 of 4 held (D4 failed) | 3 of 3 | [docs/result-0.3.0.md](docs/result-0.3.0.md) |
 | 0.4.0 dryland vs irrigated | irrpractice-v1 | "no detectable difference" (T = +0.0014, p = 0.46) | 6 of 6 held | G2 failed (22 soybean counties, needed 25) | [docs/result-0.4.0.md](docs/result-0.4.0.md) |
+| 0.7.0 long differences | ldiff-v1 | fall replicates in direction (corn -27%, soy -42%); state effects remove 57% / 62% of it; corn within states p = 0.17 | 5 of 5 held | 3 of 3 | [docs/result-0.7.0.md](docs/result-0.7.0.md) |
 
 Step 0.2.0 (soyheat-v1) failed on a truncated NASS download before any model ran and is
-re-filed as soyheat-v2 with a restart on a broken stream. Steps 0.3.0, 0.6.0, 0.7.0,
-0.7.1 and 0.8.0 are queued for compute. The FSA structure check for 0.5.0 timed out on
-every FSA page and has not been re-filed. Whichever way the remaining steps fall, they
-will not be re-graded.
+re-filed as soyheat-v2 with a restart on a broken stream. Step 0.6.0 is running; the joint
+0.6.0/0.7.0 verdict follows when it finishes. Steps 0.7.1 and 0.8.0 are queued for
+compute. The FSA structure check for 0.5.0 timed out on every FSA page and has not been
+re-filed. Whichever way the remaining steps fall, they will not be re-graded.

@@ -20,7 +20,8 @@ share of trend yield it **fell 26%**, and in logs it fell 20%; to 2025 the relat
 is 31%. Trend yield grew 1.64-fold between the window midpoints, so a constant share lost
 per hot day would have shown a 64% "rise" in levels. Five of five predictions held, and the
 pre-registered verdict is "scale". The level-form rise itself is fragile here (none without
-2012). The same test on the authors' own data (0.8.1) is still to run. Step 0.7.1
+2012). The same test on the authors' own data and code is pre-registered as step 0.8.1
+([PREREG-0.8.1.md](PREREG-0.8.1.md), 2026-12-03) and waiting for compute. Step 0.7.1
 ([docs/result-0.7.1.md](docs/result-0.7.1.md)) replicated the 2021 long-difference fall on
 its authors' exact variables at 42% for both crops (they report 58% and 55%), five of five
 predictions holding. A post hoc reading there: for corn the proportional fall survives
@@ -106,9 +107,15 @@ Code Apache-2.0; text and derived tables CC BY 4.0.
   The step runs their estimator (per-county OLS in 31 rolling 30-year windows, averaged
   over counties) on this project's data three ways, changing only the yield scale
   (level, relative to trend, log), and grades whether the rise disappears on a
-  proportional scale. **Result:** [docs/result-0.8.0.md](docs/result-0.8.0.md). A
-  follow-up (0.8.1) will apply the same change to the authors' own published code and
-  data (doi:10.5281/zenodo.20185245).
+  proportional scale. **Result:** [docs/result-0.8.0.md](docs/result-0.8.0.md).
+- Pre-registration 0.8.1 (the same test on the authors' own data):
+  [PREREG-0.8.1.md](PREREG-0.8.1.md), committed on 2026-12-03 before any value in their
+  archive (doi:10.5281/zenodo.20185245) was read. Their notebook pools all masked 45 km
+  Midwest cells in each 30-year window, regresses standardized detrended yield on detrended
+  KDD and GDD, and keeps the KDD coefficient if p < 0.05. The step re-runs that unchanged
+  as a gate (it must show a 10-30% rise and match their saved window values), rebuilds
+  their standardized yield from their raw kg/ha stack, and re-runs it with only the yield
+  scale changed (level, relative to trend, log).
 - Pre-registration 0.9.0 (is the dry-county result about corn or soybeans?):
   [PREREG-DRY.md](PREREG-DRY.md), committed on 2026-12-03 before `dryheat.py` read any
   data, and after 0.3.0 was graded (the known point estimates are stated in it). It
@@ -136,7 +143,8 @@ Code Apache-2.0; text and derived tables CC BY 4.0.
   nClimGrid-Daily county averages, and the 2020 Census county gazetteer. State adoption
   groups and the dryland/irrigated adoption gap come from USDA ERS (EIB-204, 2019; 2016
   ARMS; Chart of Note, 29 July 2019). The national notes use FAO maize yields as
-  processed by Our World in Data (CC BY 4.0).
+  processed by Our World in Data (CC BY 4.0). Step 0.8.1 uses Raghuram & Coffel's Zenodo
+  archive (CC BY 4.0).
 - Model: log yield on growing and extreme degree days (single sine; 29 °C for corn,
   30 °C for soybeans) and precipitation, with county-by-era fixed effects,
   state-by-era quadratic trends, three eras (1951-1980, 1981-2010, 2011-2025) and
@@ -189,14 +197,23 @@ python lobell_scale.py --out lobell_scale_results.json
 python results_digest.py --results docs/results/cornheat_results.json --irr docs/results/irrpractice_results.json --out docs/results/cornheat_digest.json
 ```
 
+Step 0.8.1 needs R (Debian `r-base-core`; the `raster` package is optional) and numpy:
+
+```
+python setup_r.py
+pip install numpy py7zr
+python -m unittest -v test_rcz_scale
+python rcz_scale.py --data-dir /data/rcz --out-dir /out
+```
+
 The scripts stream the roughly 1 GB NASS bulk file and about 1,600 monthly nClimGrid
 files without keeping them. They cache only small derived tables under
 `<data-dir>/cornheat/`, which all the scripts share (`ldiff_yu.py` and `rcx.py` only read
 them). Results go to `<out-dir>/cornheat_results.json`, `soyheat_results.json`,
 `dtstate_results.json`, `irrpractice_results.json`, `rcheck_results.json`,
-`ldiff_results.json`, `ldiff_yu_results.json`, `rcx_results.json` and
-`dryheat_results.json`, each with the automatic grading of its pre-registered
-predictions. Finished results are copied to `docs/results/` unchanged.
+`ldiff_results.json`, `ldiff_yu_results.json`, `rcx_results.json`,
+`dryheat_results.json` and `rcz_scale_results.json`, each with the automatic grading of its
+pre-registered predictions. Finished results are copied to `docs/results/` unchanged.
 
 ## Files
 
@@ -217,6 +234,10 @@ predictions. Finished results are copied to `docs/results/` unchanged.
 - `ldiff_yu.py`: the same models on Yu et al.'s exact variables and the 0.7.1 grading
 - `rcx.py`: the rolling-window estimator in level, relative and log form and the 0.8.0
   grading (standard library only)
+- `rcz_scale.py`: step 0.8.1 on the authors' own archive: their rolling-window step
+  unchanged, the rebuilt level / relative / log forms, gates RG0-RG2 and the X1-X5 grading
+  (numpy); `dump_rcz.R` writes the needed R objects to plain binary files (base R);
+  `setup_r.py` installs R in the job container
 - `dryheat.py`: the dry-versus-wet decomposition, balanced panel, placebo and the 0.9.0
   grading
 - `scale_arith.py`: the trend-yield ratio and the shares lost in 1983, 1988 and 2012 on
@@ -228,15 +249,16 @@ predictions. Finished results are copied to `docs/results/` unchanged.
   day, era ratios, rolling-window means), with the raw numbers embedded and checked
   against `docs/results/*.json` (standard library only)
 - `tools/rcz_inspect.py`: structure-only check of the authors' Zenodo archive for 0.8.1
-  (file list, table shapes and column names; no values)
+  (file list, table shapes and column names; no values). It ran on 2026-12-03 and found the
+  notebook, the standardized yield array and the raw kg/ha yield stack that 0.8.1 uses
 - `fetch_deps.py`, `fetch_deps_dt.py`, `fetch_deps_irr.py`, `fetch_deps_rc.py`,
   `fetch_deps_ld.py`, `fetch_deps_yu.py`, `fetch_deps_rcx.py`, `fetch_deps_dry.py`: fetch
   the earlier modules at their pre-registration commits; all but the first also refuse
-  to run until their pre-registration is public
+  to run until their pre-registration is public (`rcz_scale.py` does the same itself)
 - `test_cornheat.py`, `test_soyheat.py`, `test_dtstate.py`, `test_irrpractice.py`,
   `test_rcheck.py`, `test_ldiff.py`, `test_ldiff_yu.py`, `test_rcx.py`, `test_dryheat.py`,
-  `test_scale_arith.py`, `test_lobell_scale.py`, `test_results_digest.py`: hand-checked
-  unit tests and synthetic recovery tests
+  `test_scale_arith.py`, `test_lobell_scale.py`, `test_results_digest.py`,
+  `test_rcz_scale.py`: hand-checked unit tests and synthetic recovery tests
 - `inspect_fsa.py` and `docs/`: the structure-only inspector and scoping notes for the
   FSA practice-yield step, written before any FSA yield was read, the two national scale
   notes, the result notes with their results files under `docs/results/`, and post hoc
@@ -268,8 +290,9 @@ Pre-registered, in order: 0.1.0 corn, 0.2.0 soybeans, 0.3.0 adoption groups, 0.4
 dryland versus irrigated (all 2026-11-17), 0.6.0 replication of the June 2026
 rising-sensitivity result (2026-11-19), 0.7.0 reconciliation with the 2021
 falling-sensitivity result (2026-11-20), 0.7.1 the same on Yu et al.'s exact
-variables (2026-11-25), 0.8.0 the yield-scale test (2026-11-27) and 0.9.0 the
-dry-county decomposition (2026-12-03). On 2026-12-02 two notes sized the scale effect on
+variables (2026-11-25), 0.8.0 the yield-scale test (2026-11-27), 0.9.0 the
+dry-county decomposition (2026-12-03) and 0.8.1 the yield-scale test on the authors' own
+data (2026-12-03). On 2026-12-02 two notes sized the scale effect on
 national data (docs/scale-arithmetic.md) and set its limits against the two Lobell
 findings (docs/scale-arithmetic-lobell.md).
 
@@ -292,6 +315,6 @@ direction of RC1 only (a 6% rise, p 0.64-0.72); see docs/result-0.6.0.md. Step 0
 post hoc, that this holds for the size of the change in log points and for soybeans, but
 corn's proportional fall (eta/beta) survives within states.
 
-Step 0.9.0 and the 0.8.1 structure check are queued for compute. The FSA structure check
-for 0.5.0 timed out on every FSA page and has not been re-filed. Whichever way the
-remaining steps fall, they will not be re-graded.
+Steps 0.9.0 and 0.8.1 are queued for compute. The FSA structure check for 0.5.0 timed out
+on every FSA page and has not been re-filed. Whichever way the remaining steps fall, they
+will not be re-graded.

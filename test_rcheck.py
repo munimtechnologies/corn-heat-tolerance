@@ -199,5 +199,21 @@ class TestSynthetic(unittest.TestCase):
         self.assertEqual(d["rows"]["cornH"], 3 * 75)
 
 
+class TestNoWait(unittest.TestCase):
+    """v2: --max-wait-min 0 skips the sibling-input wait entirely."""
+
+    def test_skip_wait(self):
+        calls = []
+        orig = RC.DT.wait_for_inputs
+        RC.DT.wait_for_inputs = lambda *a: calls.append(a) or True
+        try:
+            self.assertFalse(RC.maybe_wait("d", "s", 1951, 2025, 0))
+            self.assertEqual(calls, [])
+            self.assertTrue(RC.maybe_wait("d", "s", 1951, 2025, 5))
+            self.assertEqual(len(calls), 1)
+        finally:
+            RC.DT.wait_for_inputs = orig
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -16,8 +16,11 @@ pre-registered predictions holding ([docs/result-0.1.0.md](docs/result-0.1.0.md)
 0.4.0 found no detectable dryland-versus-irrigated difference, six of six predictions
 holding and one soybean gate failing ([docs/result-0.4.0.md](docs/result-0.4.0.md)).
 Step 0.3.0 found no difference between the states with high and low drought-tolerant
-adoption, but a clear corn-specific gain in the driest third of counties, against MV2's
-prediction ([docs/result-0.3.0.md](docs/result-0.3.0.md)). Step 0.7.0 replicated the
+adoption. Its secondary test, against MV2's prediction, found a corn-minus-soybean gap
+in the driest third of counties ([docs/result-0.3.0.md](docs/result-0.3.0.md)). A
+post hoc note (2026-12-03, [docs/note-0.3.0-decomposition.md](docs/note-0.3.0-decomposition.md))
+shows that about 98% of that gap comes from soybeans: corn's heat loss eased by the same
+amount in dry and wet counties. Step 0.9.0 tests this. Step 0.7.0 replicated the
 direction of the 2021 long-difference fall at about half its size and found that more
 than half of it disappears within states ([docs/result-0.7.0.md](docs/result-0.7.0.md)).
 
@@ -30,7 +33,8 @@ Code Apache-2.0; text and derived tables CC BY 4.0.
   committed before any soybean data were read and before any corn result existed.
 - Pre-registration 0.3.0 (where drought-tolerant corn was adopted most):
   [PREREG-DT.md](PREREG-DT.md), committed before any result of 0.1.0 or 0.2.0 existed.
-  **Result:** [docs/result-0.3.0.md](docs/result-0.3.0.md).
+  **Result:** [docs/result-0.3.0.md](docs/result-0.3.0.md). **Post hoc note:**
+  [docs/note-0.3.0-decomposition.md](docs/note-0.3.0-decomposition.md).
 - Pre-registration 0.4.0 (dryland versus irrigated fields in the same county):
   [PREREG-IRR.md](PREREG-IRR.md), committed before any earlier result existed and before
   any irrigated or non-irrigated yield was read. **Result:**
@@ -64,6 +68,12 @@ Code Apache-2.0; text and derived tables CC BY 4.0.
   (level, relative to trend, log), and grades whether the rise disappears on a
   proportional scale. A follow-up (0.8.1) will apply the same change to the authors' own
   published code and data (doi:10.5281/zenodo.20185245).
+- Pre-registration 0.9.0 (is the dry-county result about corn or soybeans?):
+  [PREREG-DRY.md](PREREG-DRY.md), committed on 2026-12-03 before `dryheat.py` read any
+  data, and after 0.3.0 was graded (the known point estimates are stated in it). It
+  repeats the 0.3.0 dry-versus-wet fit without 2012, on a balanced panel of counties
+  that grew both crops in all three eras, and as a 1951-1980 vs 1981-2010 placebo, and
+  applies a reading fixed in advance ("soybean see-saw", "soybean story", "corn story").
 - Note to 0.8.0, the size of the scale effect on national data:
   [docs/scale-arithmetic.md](docs/scale-arithmetic.md) (2026-12-02). With the authors'
   1960-2019 linear detrend, US trend yield is 1.63 times higher at the last window's
@@ -119,7 +129,7 @@ Code Apache-2.0; text and derived tables CC BY 4.0.
 
 ```
 pip install numpy
-python -m unittest -v test_cornheat test_soyheat test_dtstate test_irrpractice test_rcheck test_ldiff test_ldiff_yu test_rcx test_scale_arith test_lobell_scale test_results_digest
+python -m unittest -v test_cornheat test_soyheat test_dtstate test_irrpractice test_rcheck test_ldiff test_ldiff_yu test_rcx test_scale_arith test_lobell_scale test_results_digest test_dryheat
 python run_cornheat.py --data-dir /data --out-dir /out
 python soyheat.py --data-dir /data --out-dir /out
 python dtstate.py --data-dir /data --out-dir /out
@@ -128,6 +138,7 @@ python rcheck.py --data-dir /data --out-dir /out
 python ldiff.py --data-dir /data --out-dir /out
 python ldiff_yu.py --data-dir /data --out-dir /out
 python rcx.py --data-dir /data --out-dir /out
+python dryheat.py --data-dir /data --out-dir /out
 python scale_arith.py --out scale_arith_results.json
 python lobell_scale.py --out lobell_scale_results.json
 python results_digest.py --results docs/results/cornheat_results.json --irr docs/results/irrpractice_results.json --out docs/results/cornheat_digest.json
@@ -138,9 +149,9 @@ files without keeping them. They cache only small derived tables under
 `<data-dir>/cornheat/`, which all the scripts share (`ldiff_yu.py` and `rcx.py` only read
 them). Results go to `<out-dir>/cornheat_results.json`, `soyheat_results.json`,
 `dtstate_results.json`, `irrpractice_results.json`, `rcheck_results.json`,
-`ldiff_results.json`, `ldiff_yu_results.json` and `rcx_results.json`, each with the
-automatic grading of its pre-registered predictions. Finished results are copied to
-`docs/results/` unchanged.
+`ldiff_results.json`, `ldiff_yu_results.json`, `rcx_results.json` and
+`dryheat_results.json`, each with the automatic grading of its pre-registered
+predictions. Finished results are copied to `docs/results/` unchanged.
 
 ## Files
 
@@ -152,12 +163,17 @@ automatic grading of its pre-registered predictions. Finished results are copied
 - `dtstate.py`: the adoption-group triple difference, randomization inference and the 0.3.0 grading
 - `irrpractice.py`: the dryland/irrigated triple difference, placebo and the 0.4.0 grading
 - `rcheck.py`: the replication windows, corn-minus-soybean and warming-trend contrasts,
-  and the 0.6.0 grading
+  and the 0.6.0 grading (2026-12-03: job rcheck-v1 died on a truncated NASS download after
+  waiting 8 hours for tables built on another machine; the version here takes soyheat.py
+  from commit c609cb8a and, with the default `--max-wait-min 0`, builds its own inputs.
+  Models, predictions and grading are unchanged)
 - `ldiff.py`: the flexible long differences with and without state fixed effects, the
   0.7.0 grading and the joint verdict with 0.6.0
 - `ldiff_yu.py`: the same models on Yu et al.'s exact variables and the 0.7.1 grading
 - `rcx.py`: the rolling-window estimator in level, relative and log form and the 0.8.0
   grading (standard library only)
+- `dryheat.py`: the dry-versus-wet decomposition, balanced panel, placebo and the 0.9.0
+  grading
 - `scale_arith.py`: the trend-yield ratio and the shares lost in 1983, 1988 and 2012 on
   national yields, with the national series embedded (standard library only)
 - `lobell_scale.py`: the same arithmetic for the 1999-2018 window of Lobell, Deines & Di
@@ -169,16 +185,17 @@ automatic grading of its pre-registered predictions. Finished results are copied
 - `tools/rcz_inspect.py`: structure-only check of the authors' Zenodo archive for 0.8.1
   (file list, table shapes and column names; no values)
 - `fetch_deps.py`, `fetch_deps_dt.py`, `fetch_deps_irr.py`, `fetch_deps_rc.py`,
-  `fetch_deps_ld.py`, `fetch_deps_yu.py`, `fetch_deps_rcx.py`: fetch the earlier modules
-  at their pre-registration commits; all but the first also refuse to run until their
-  pre-registration is public
+  `fetch_deps_ld.py`, `fetch_deps_yu.py`, `fetch_deps_rcx.py`, `fetch_deps_dry.py`: fetch
+  the earlier modules at their pre-registration commits; all but the first also refuse
+  to run until their pre-registration is public
 - `test_cornheat.py`, `test_soyheat.py`, `test_dtstate.py`, `test_irrpractice.py`,
-  `test_rcheck.py`, `test_ldiff.py`, `test_ldiff_yu.py`, `test_rcx.py`,
+  `test_rcheck.py`, `test_ldiff.py`, `test_ldiff_yu.py`, `test_rcx.py`, `test_dryheat.py`,
   `test_scale_arith.py`, `test_lobell_scale.py`, `test_results_digest.py`: hand-checked
   unit tests and synthetic recovery tests
 - `inspect_fsa.py` and `docs/`: the structure-only inspector and scoping notes for the
   FSA practice-yield step, written before any FSA yield was read, the two national scale
-  notes, and the result notes with their results files under `docs/results/`
+  notes, the result notes with their results files under `docs/results/`, and post hoc
+  notes on graded results
 
 ## Prior work this project builds on
 
@@ -200,21 +217,23 @@ Pre-registered, in order: 0.1.0 corn, 0.2.0 soybeans, 0.3.0 adoption groups, 0.4
 dryland versus irrigated (all 2026-11-17), 0.6.0 replication of the June 2026
 rising-sensitivity result (2026-11-19), 0.7.0 reconciliation with the 2021
 falling-sensitivity result (2026-11-20), 0.7.1 the same on Yu et al.'s exact
-variables (2026-11-25) and 0.8.0 the yield-scale test (2026-11-27). On 2026-12-02 two
-notes sized the scale effect on national data (docs/scale-arithmetic.md) and set its
-limits against the two Lobell findings (docs/scale-arithmetic-lobell.md).
+variables (2026-11-25), 0.8.0 the yield-scale test (2026-11-27) and 0.9.0 the
+dry-county decomposition (2026-12-03). On 2026-12-02 two notes sized the scale effect on
+national data (docs/scale-arithmetic.md) and set its limits against the two Lobell
+findings (docs/scale-arithmetic-lobell.md).
 
 Graded on 2026-12-02, as the code graded them and without re-grading:
 
 | Step | Job | Verdict | Predictions | Gates | Note |
 |---|---|---|---|---|---|
 | 0.1.0 corn | cornheat-v1 | "no detectable change" (Δ = +0.0022, p = 0.076) | 5 of 5 held | 3 of 3 | [docs/result-0.1.0.md](docs/result-0.1.0.md) |
-| 0.3.0 adoption groups | dtstate-v1 | states: "no detectable difference" (T = +0.0009, p = 0.76, p_RI = 0.78); dry vs wet thirds: "dry-county corn gained" (T2 = +0.0041, p = 0.0003) | 3 of 4 held (D4 failed) | 3 of 3 | [docs/result-0.3.0.md](docs/result-0.3.0.md) |
+| 0.3.0 adoption groups | dtstate-v1 | states: "no detectable difference" (T = +0.0009, p = 0.76, p_RI = 0.78); dry vs wet thirds: "dry-county corn gained" (T2 = +0.0041, p = 0.0003; about 98% of it from soybeans, see the post hoc note) | 3 of 4 held (D4 failed) | 3 of 3 | [docs/result-0.3.0.md](docs/result-0.3.0.md) |
 | 0.4.0 dryland vs irrigated | irrpractice-v1 | "no detectable difference" (T = +0.0014, p = 0.46) | 6 of 6 held | G2 failed (22 soybean counties, needed 25) | [docs/result-0.4.0.md](docs/result-0.4.0.md) |
 | 0.7.0 long differences | ldiff-v1 | fall replicates in direction (corn -27%, soy -42%); state effects remove 57% / 62% of it; corn within states p = 0.17 | 5 of 5 held | 3 of 3 | [docs/result-0.7.0.md](docs/result-0.7.0.md) |
 
 Step 0.2.0 (soyheat-v1) failed on a truncated NASS download before any model ran and is
-re-filed as soyheat-v2 with a restart on a broken stream. Step 0.6.0 is running; the joint
-0.6.0/0.7.0 verdict follows when it finishes. Steps 0.7.1 and 0.8.0 are queued for
+re-filed as soyheat-v2 with a restart on a broken stream. Step 0.6.0 (rcheck-v1) failed the
+same way on 2026-12-02 before any model ran and is re-filed as rcheck-v2; the joint
+0.6.0/0.7.0 verdict follows when it finishes. Steps 0.7.1, 0.8.0 and 0.9.0 are queued for
 compute. The FSA structure check for 0.5.0 timed out on every FSA page and has not been
 re-filed. Whichever way the remaining steps fall, they will not be re-graded.

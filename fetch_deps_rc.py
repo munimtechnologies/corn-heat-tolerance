@@ -4,10 +4,13 @@
 #
 # 1) Refuses to continue until PREREG-RC.md (with its marker) is public on main,
 #    so no data are read before the pre-registration is committed.
-# 2) Fetches cornheat_data, cornheat_model, run_cornheat, soyheat, dtstate and
-#    their tests exactly as published in commit 6771a70f (pre-registration 0.3.0).
-#    Falls back to main only if the pinned commit cannot be fetched; prints the
-#    ref and sha256 of every file.
+# 2) Fetches cornheat_data, cornheat_model, run_cornheat, dtstate and their tests
+#    exactly as published in commit 6771a70f (pre-registration 0.3.0).
+#    soyheat.py and test_soyheat.py come from commit c609cb8a (2026-12-02), which
+#    differs from 6771a70f only by restarting the ~1 GB NASS download when the gzip
+#    stream is cut off (job rcheck-v1 failed on exactly that, 2026-12-02 23:54Z).
+#    Nothing in the model or grading changed. Falls back to main only if a pinned
+#    commit cannot be fetched; prints the ref and sha256 of every file.
 import hashlib
 import sys
 import time
@@ -15,8 +18,10 @@ import urllib.request
 
 REPO = "https://raw.githubusercontent.com/munimtechnologies/corn-heat-tolerance/"
 PIN = "6771a70f67d4c7d20c1b542f34aedc0056228960"
-FILES = ("cornheat_data.py", "cornheat_model.py", "run_cornheat.py", "soyheat.py", "dtstate.py",
-         "test_cornheat.py", "test_soyheat.py", "test_dtstate.py")
+PIN_RETRY = "c609cb8ad92068ad94ba12b473cc6767207c56ab"
+FILES = (("cornheat_data.py", PIN), ("cornheat_model.py", PIN), ("run_cornheat.py", PIN),
+         ("soyheat.py", PIN_RETRY), ("dtstate.py", PIN), ("test_cornheat.py", PIN),
+         ("test_soyheat.py", PIN_RETRY), ("test_dtstate.py", PIN))
 MARKER = b"PREREG-MARKER: corn-heat-tolerance-0.6.0-rc-prereg"
 
 
@@ -51,9 +56,9 @@ def main():
     if not wait_prereg():
         print("ABORT: pre-registration 0.6.0 is not public; no data read.")
         return 2
-    for f in FILES:
+    for f, pin in FILES:
         try:
-            blob, ref = get(REPO + PIN + "/" + f), PIN
+            blob, ref = get(REPO + pin + "/" + f), pin
         except RuntimeError as e:
             print("pinned fetch failed, using main:", e)
             blob, ref = get(REPO + "main/" + f), "main"

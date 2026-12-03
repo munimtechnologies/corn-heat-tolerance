@@ -26,6 +26,12 @@
 #
 # Reuses the published cornheat_model / run_cornheat / soyheat / dtstate modules
 # unchanged (commit 6771a70f) and the derived tables cached on the same volume.
+#
+# v2 (2026-12-03): rcheck-v1 waited 8 h for input tables that sibling jobs had
+# built on a different machine, then died when the ~1 GB NASS download was cut
+# off. v2 (a) takes soyheat.py from commit c609cb8a, which only adds a restart of
+# that download, and (b) with --max-wait-min 0 skips the wait and builds its own
+# inputs. The models, predictions and grading below are unchanged.
 
 import argparse
 import json
@@ -341,19 +347,27 @@ def stage_model_rc(ddir, sdir, out, y0, y1, keep):
     return res
 
 
+def maybe_wait(ddir, sdir, y0, y1, max_wait_min):
+    """v2: wait for sibling-built inputs only when max_wait_min > 0."""
+    if max_wait_min <= 0:
+        log("inputs: no wait (--max-wait-min 0); building what is missing")
+        return False
+    return DT.wait_for_inputs(ddir, sdir, y0, y1, max_wait_min)
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--data-dir", required=True)
     ap.add_argument("--out-dir", required=True)
     ap.add_argument("--y0", type=int, default=1951)
     ap.add_argument("--y1", type=int, default=2025)
-    ap.add_argument("--max-wait-min", type=int, default=480)
+    ap.add_argument("--max-wait-min", type=int, default=0)
     a = ap.parse_args(argv)
     ddir = os.path.join(a.data_dir, "cornheat")
     sdir = os.path.join(ddir, "soy")
     os.makedirs(sdir, exist_ok=True)
     os.makedirs(a.out_dir, exist_ok=True)
-    DT.wait_for_inputs(ddir, sdir, a.y0, a.y1, a.max_wait_min)
+    maybe_wait(ddir, sdir, a.y0, a.y1, a.max_wait_min)
     keep = R.east_sample(R.load_geo(R.stage_geo(ddir)))
     log("east sample counties:", len(keep))
     if not os.path.exists(os.path.join(sdir, "nass_cornsoy_county.tsv")):

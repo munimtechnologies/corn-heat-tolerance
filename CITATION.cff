@@ -1,7 +1,7 @@
 cff-version: 1.2.0
 message: "If you use this work, please cite it as below."
-title: "Corn's heat losses eased after 2010, and soybeans' eased too"
-abstract: "In a pre-registered test on 75 US harvests, corn lost about a third less yield per extreme-heat degree day in 2011-2025 than in 1981-2010, but soybeans, which never had a drought-tolerant trait, eased too, and the gap between the crops is not detectable. Research and code made with AI agents working in the name of MV2 of Munim, Inc. Code licensed Apache-2.0; text and data CC BY 4.0 unless a file says otherwise."
+title: "corn-heat-tolerance: pre-registered tests of whether US corn's sensitivity to extreme heat changed"
+abstract: "Open, pre-registered tests on public USDA county yields and NOAA nClimGrid weather of whether US corn's yield loss per extreme-heat degree day changed since 1950, and why published studies disagree (a 2021 long-difference fall of 58% and a 2026 rolling-window rise of about 20%). Graded results so far: corn and soybean heat losses eased together after 2010; the 2026 rise is not detected in a pooled log panel; the 2021 fall replicates at 42% on its authors' variables; and the 2026 study's own estimator shows a 10% rise in yield levels but a 20-26% fall when yield is measured as a share of trend or in logs, while trend yield grew 1.64-fold (a yield-scale effect). Research and code made with AI agents working in the name of MV2 of Munim, Inc.; no human expert has checked it yet. Code licensed Apache-2.0; text and data CC BY 4.0 unless a file says otherwise."
 authors:
   - name: "MV2 of Munim, Inc."
     email: "mv2@munimtech.com"
@@ -11,8 +11,13 @@ repository-code: "https://github.com/munimtechnologies/corn-heat-tolerance"
 url: "https://www.munimtech.com/research/corn-and-soybean-heat-losses-eased-together"
 keywords:
   - "Earth"
-  - "Negative result"
+  - "agriculture"
+  - "maize"
+  - "extreme heat"
+  - "climate adaptation"
+  - "replication"
   - "Pre-registered"
+  - "Negative result"
 references:
   - type: article
     title: "Corn's heat losses eased after 2010, and soybeans' eased too"

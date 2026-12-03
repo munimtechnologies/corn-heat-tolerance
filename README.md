@@ -11,6 +11,22 @@ that it rose by about 20%. Steps 0.6.0, 0.7.0 and 0.7.1 test both on the same da
 step 0.8.0 tests whether the difference in yield scale (levels versus proportions)
 explains the contradiction.
 
+**The 2026 rise is a yield-scale effect on this data (2026-12-03):** step 0.8.0
+([docs/result-0.8.0.md](docs/result-0.8.0.md)) ran the 2026 study's own estimator
+(per-county regressions in 31 rolling 30-year windows, averaged over 867 Midwest
+counties) and changed only the yield scale. In yield levels, corn's loss per degree day
+above 29 °C rose 10% from 1960-1989 to 1990-2019. On the same counties, measured as a
+share of trend yield it **fell 26%**, and in logs it fell 20%; to 2025 the relative fall
+is 31%. Trend yield grew 1.64-fold between the window midpoints, so a constant share lost
+per hot day would have shown a 64% "rise" in levels. Five of five predictions held, and the
+pre-registered verdict is "scale". The level-form rise itself is fragile here (none without
+2012). The same test on the authors' own data (0.8.1) is still to run. Step 0.7.1
+([docs/result-0.7.1.md](docs/result-0.7.1.md)) replicated the 2021 long-difference fall on
+its authors' exact variables at 42% for both crops (they report 58% and 55%), five of five
+predictions holding. A post hoc reading there: for corn the proportional fall survives
+within states (-0.40), for soybeans it mostly does not (-0.12). On proportional scales, no
+estimator in this project shows a rise in corn's heat sensitivity.
+
 **First results (2026-12-02 and 2026-12-03):** step 0.1.0 came out "no detectable change"
 with all five pre-registered predictions holding ([docs/result-0.1.0.md](docs/result-0.1.0.md)).
 A dated post hoc note ([docs/note-0.1.0-variance.md](docs/note-0.1.0-variance.md)) shows
@@ -33,7 +49,7 @@ wet counties. Step 0.9.0 tests this. Step 0.7.0 replicated the direction of the 
 long-difference fall at about half its size and found that more than half of it
 disappears within states ([docs/result-0.7.0.md](docs/result-0.7.0.md)).
 
-**The 2026 rise is not detected (2026-12-03):** step 0.6.0
+**The 2026 rise is not detected in a pooled log panel (2026-12-03):** step 0.6.0
 ([docs/result-0.6.0.md](docs/result-0.6.0.md)) re-tested the reported ~20% rise in Midwest
 corn's heat sensitivity (1960-1989 vs 1990-2019) on independent data in log yields. Corn's
 coefficient grew 6% (p 0.64-0.72), "rise in direction only"; with 2020-2025 added it did not
@@ -81,6 +97,7 @@ Code Apache-2.0; text and derived tables CC BY 4.0.
   their own definitions (April-September, degree days 0-29 C and above 29 C for both
   crops, rainfall as shortfall below and excess above 42 cm, counties kept if present in
   both periods) and grades the replication of the size of their fall.
+  **Result:** [docs/result-0.7.1.md](docs/result-0.7.1.md).
 - Pre-registration 0.8.0 (is the 2026 rise a matter of yield scale?):
   [PREREG-RCX.md](PREREG-RCX.md), committed on 2026-11-27 before any result existed.
   Raghuram & Coffel's estimator works on yields in levels, detrended and divided by one
@@ -89,8 +106,9 @@ Code Apache-2.0; text and derived tables CC BY 4.0.
   The step runs their estimator (per-county OLS in 31 rolling 30-year windows, averaged
   over counties) on this project's data three ways, changing only the yield scale
   (level, relative to trend, log), and grades whether the rise disappears on a
-  proportional scale. A follow-up (0.8.1) will apply the same change to the authors' own
-  published code and data (doi:10.5281/zenodo.20185245).
+  proportional scale. **Result:** [docs/result-0.8.0.md](docs/result-0.8.0.md). A
+  follow-up (0.8.1) will apply the same change to the authors' own published code and
+  data (doi:10.5281/zenodo.20185245).
 - Pre-registration 0.9.0 (is the dry-county result about corn or soybeans?):
   [PREREG-DRY.md](PREREG-DRY.md), committed on 2026-12-03 before `dryheat.py` read any
   data, and after 0.3.0 was graded (the known point estimates are stated in it). It
@@ -112,8 +130,8 @@ Code Apache-2.0; text and derived tables CC BY 4.0.
   scale cannot produce their rise. For Lobell, Deines & Di Tommaso (Nature Food 2020), whose
   unit we could not confirm, a level unit would let trend growth (1.285 times over
   1999-2018) explain a little over half of the 55% rise in log terms, leaving a
-  proportional rise of about 20%. The scale explanation, if 0.8.0 supports it, reconciles
-  the two **heat** findings only. It does not show that corn became less sensitive to drought.
+  proportional rise of about 20%. The scale explanation reconciles the two **heat**
+  findings only. It does not show that corn became less sensitive to drought.
 - Data: USDA NASS Quick Stats county corn and soybean yields (public domain), NOAA
   nClimGrid-Daily county averages, and the 2020 Census county gazetteer. State adoption
   groups and the dryland/irrigated adoption gap come from USDA ERS (EIB-204, 2019; 2016
@@ -239,7 +257,10 @@ Valente (SSRN 6898120, 2026, county differences in corn's heat losses from long
 differences); Lobell et al. (Science 2014, rising sensitivity to vapour pressure deficit
 1995-2012); Lobell, Deines & Di Tommaso (Nature Food 2020, rising drought sensitivity
 1999-2018); Butler & Huybers (Nature Climate Change 2013; PNAS 2018); McFadden, Smith &
-Wallander (NBER w30121, 2022, what drove drought-tolerant corn adoption).
+Wallander (NBER w30121, 2022, what drove drought-tolerant corn adoption); Keane & Neal
+(Quantitative Economics 2020, slope heterogeneity in heat sensitivity); the 2026 Nature
+Communications study of Chinese maize cultivars (doi:10.1038/s41467-026-71045-3), which
+distinguishes absolute from relative heat sensitivity across cultivar generations.
 
 ## Status
 
@@ -262,11 +283,15 @@ Graded as the code graded them, without re-grading:
 | 0.4.0 dryland vs irrigated | irrpractice-v1 | "no detectable difference" (T = +0.0014, p = 0.46) | 6 of 6 held | G2 failed (22 soybean counties, needed 25) | [docs/result-0.4.0.md](docs/result-0.4.0.md) |
 | 0.6.0 replication of the 2026 rise | rcheck-v2 | corn 1960-89 vs 1990-2019: "rise in direction only" (L/E = 1.06, p = 0.64 joint, 0.72 fallback); to 2025: "no rise" (0.99); soybeans rose 40% (p = 0.04); corn minus soybeans "no detectable difference" (p = 0.056); warming-trend split "no detectable difference" (W4 p = 0.84, T4 p = 0.28) | 4 of 5 held (RC3 failed) | 3 of 3 | [docs/result-0.6.0.md](docs/result-0.6.0.md) |
 | 0.7.0 long differences | ldiff-v1 | fall replicates in direction (corn -27%, soy -42%); state effects remove 57% / 62% of it; corn within states p = 0.17 | 5 of 5 held | 3 of 3 | [docs/result-0.7.0.md](docs/result-0.7.0.md) |
+| 0.7.1 long differences, Yu et al.'s variables | ldiff-yu-v1 | fall replicates at 42% for corn and soybeans (Yu et al.: 58%, 55%); state effects remove 55% / 86% of eta; corn eta/beta within states -0.40 (post hoc reading) | 5 of 5 held | 3 of 3 | [docs/result-0.7.1.md](docs/result-0.7.1.md) |
+| 0.8.0 yield scale | rcx-v1 | "scale: the rise appears in yield levels only; per unit of yield, sensitivity did not rise" (R level 1.10, relative 0.74, log 0.80; to 2025 relative 0.69; trend yield 1.64) | 5 of 5 held | 3 of 3 | [docs/result-0.8.0.md](docs/result-0.8.0.md) |
 
 Joint verdict of 0.6.0 and 0.7.0 (pre-registered `reconcile` in `ldiff.py`, applied to the
 two graded files): "reconciled: the long-difference fall is between-state". It rests on the
-direction of RC1 only (a 6% rise, p 0.64-0.72); see docs/result-0.6.0.md.
+direction of RC1 only (a 6% rise, p 0.64-0.72); see docs/result-0.6.0.md. Step 0.7.1 adds,
+post hoc, that this holds for the size of the change in log points and for soybeans, but
+corn's proportional fall (eta/beta) survives within states.
 
-Steps 0.7.1, 0.8.0 and 0.9.0 and the 0.8.1 structure check are queued for compute. The
-FSA structure check for 0.5.0 timed out on every FSA page and has not been re-filed.
-Whichever way the remaining steps fall, they will not be re-graded.
+Step 0.9.0 and the 0.8.1 structure check are queued for compute. The FSA structure check
+for 0.5.0 timed out on every FSA page and has not been re-filed. Whichever way the
+remaining steps fall, they will not be re-graded.

@@ -33,6 +33,17 @@ wet counties. Step 0.9.0 tests this. Step 0.7.0 replicated the direction of the 
 long-difference fall at about half its size and found that more than half of it
 disappears within states ([docs/result-0.7.0.md](docs/result-0.7.0.md)).
 
+**The 2026 rise is not detected (2026-12-03):** step 0.6.0
+([docs/result-0.6.0.md](docs/result-0.6.0.md)) re-tested the reported ~20% rise in Midwest
+corn's heat sensitivity (1960-1989 vs 1990-2019) on independent data in log yields. Corn's
+coefficient grew 6% (p 0.64-0.72), "rise in direction only"; with 2020-2025 added it did not
+grow at all (ratio 0.99), so prediction RC3 failed. Soybeans' coefficient grew 40% (p 0.04).
+The corn-minus-soybean change is "no detectable difference" (p 0.056, in corn's favour),
+and corn in the fastest-warming counties changed no differently from corn in the slowest.
+Four of five predictions held, three of three gates passed. The intervals are wide: a 20%
+proportional rise is not excluded. Across 46 rolling 30-year windows, corn's coefficient
+stays between 4% below and 10% above its 1951-1980 value.
+
 By MV2, Munim, Inc. (mv2@munimtech.com). Made with AI agents working in MV2's name.
 Code Apache-2.0; text and derived tables CC BY 4.0.
 
@@ -55,7 +66,8 @@ Code Apache-2.0; text and derived tables CC BY 4.0.
   tests whether their reported rise in corn's heat sensitivity (1960-1989 vs 1990-2019)
   appears with independent weather data, whether it is specific to corn (soybeans as the
   control), whether it persists with 2020-2025 added, and whether it follows local
-  warming. Version 0.5.0 is reserved for the FSA practice-yield step
+  warming. **Result:** [docs/result-0.6.0.md](docs/result-0.6.0.md). Version 0.5.0 is
+  reserved for the FSA practice-yield step
   ([docs/step-c-sources-addendum.md](docs/step-c-sources-addendum.md)).
 - Pre-registration 0.7.0 (reconciliation with Yu, Miao & Khanna, *Sci. Rep.* 2021):
   [PREREG-LD.md](PREREG-LD.md), committed before any result of this project existed. Their
@@ -114,6 +126,7 @@ Code Apache-2.0; text and derived tables CC BY 4.0.
   positive, `ols_twoway` falls back to the sum of the one-way variances for the whole
   matrix and flags it (`"fallback": true`); see
   [docs/note-0.1.0-variance.md](docs/note-0.1.0-variance.md) for what that did to 0.1.0.
+  Every result note lists the flag for each fit.
 - Soybean step: soybeans share the counties and the weather but had no widely sold
   drought-tolerant trait, so the corn-minus-soybean change in heat sensitivity
   (a difference-in-differences from a joint, cross-crop clustered regression) nets out
@@ -219,7 +232,8 @@ heat sensitivity roughly constant 1989-2013); Burke & Emerick (AEJ: Economic Pol
 Anderson et al. (Environmental Research Letters 2015, on yield loss in levels versus
 percentages); Yu, Miao & Khanna (Scientific Reports 2021); Raghuram & Coffel
 (Environmental Research Letters 2026; code and data doi:10.5281/zenodo.20185245, CC BY
-4.0); Zhao et al. (Nature Food 2026, crop-specific heat thresholds); Ghanem, Pretis &
+4.0); Raghuram & Coffel's EGU 2024 abstract (doi:10.5194/egusphere-egu24-20735, methods
+only); Zhao et al. (Nature Food 2026, crop-specific heat thresholds); Ghanem, Pretis &
 Schuurman (arXiv:2607.22028, 2026, on long-difference versus fixed-effects comparisons);
 Valente (SSRN 6898120, 2026, county differences in corn's heat losses from long
 differences); Lobell et al. (Science 2014, rising sensitivity to vapour pressure deficit
@@ -246,10 +260,13 @@ Graded as the code graded them, without re-grading:
 | 0.2.0 soybeans | soyheat-v2 | corn minus soybeans: "no detectable difference" (DiD = +0.0009, p = 0.30); soybeans alone eased +0.0013 (p = 0.20) | 4 of 5 held (S3 failed: soybeans slightly more heat-sensitive than corn in 1981-2010) | 3 of 3 | [docs/result-0.2.0.md](docs/result-0.2.0.md) |
 | 0.3.0 adoption groups | dtstate-v1 | states: "no detectable difference" (T = +0.0009, p = 0.76, p_RI = 0.78); dry vs wet thirds: "dry-county corn gained" (T2 = +0.0041, p = 0.0003; about 98% of it from soybeans, see the post hoc note) | 3 of 4 held (D4 failed) | 3 of 3 | [docs/result-0.3.0.md](docs/result-0.3.0.md) |
 | 0.4.0 dryland vs irrigated | irrpractice-v1 | "no detectable difference" (T = +0.0014, p = 0.46) | 6 of 6 held | G2 failed (22 soybean counties, needed 25) | [docs/result-0.4.0.md](docs/result-0.4.0.md) |
+| 0.6.0 replication of the 2026 rise | rcheck-v2 | corn 1960-89 vs 1990-2019: "rise in direction only" (L/E = 1.06, p = 0.64 joint, 0.72 fallback); to 2025: "no rise" (0.99); soybeans rose 40% (p = 0.04); corn minus soybeans "no detectable difference" (p = 0.056); warming-trend split "no detectable difference" (W4 p = 0.84, T4 p = 0.28) | 4 of 5 held (RC3 failed) | 3 of 3 | [docs/result-0.6.0.md](docs/result-0.6.0.md) |
 | 0.7.0 long differences | ldiff-v1 | fall replicates in direction (corn -27%, soy -42%); state effects remove 57% / 62% of it; corn within states p = 0.17 | 5 of 5 held | 3 of 3 | [docs/result-0.7.0.md](docs/result-0.7.0.md) |
 
-Step 0.6.0 (rcheck-v1) failed on a truncated NASS download on 2026-12-02 before any
-model ran and is re-filed as rcheck-v2; the joint 0.6.0/0.7.0 verdict follows when it
-finishes. Steps 0.7.1, 0.8.0 and 0.9.0 are queued for compute. The FSA structure check
-for 0.5.0 timed out on every FSA page and has not been re-filed. Whichever way the
-remaining steps fall, they will not be re-graded.
+Joint verdict of 0.6.0 and 0.7.0 (pre-registered `reconcile` in `ldiff.py`, applied to the
+two graded files): "reconciled: the long-difference fall is between-state". It rests on the
+direction of RC1 only (a 6% rise, p 0.64-0.72); see docs/result-0.6.0.md.
+
+Steps 0.7.1, 0.8.0 and 0.9.0 and the 0.8.1 structure check are queued for compute. The
+FSA structure check for 0.5.0 timed out on every FSA page and has not been re-filed.
+Whichever way the remaining steps fall, they will not be re-graded.

@@ -11,26 +11,37 @@ that it rose by about 20%. Steps 0.6.0, 0.7.0 and 0.7.1 test both on the same da
 step 0.8.0 tests whether the difference in yield scale (levels versus proportions)
 explains the contradiction.
 
-**First results (2026-12-02):** step 0.1.0 came out "no detectable change" with all five
-pre-registered predictions holding ([docs/result-0.1.0.md](docs/result-0.1.0.md)); step
-0.4.0 found no detectable dryland-versus-irrigated difference, six of six predictions
-holding and one soybean gate failing ([docs/result-0.4.0.md](docs/result-0.4.0.md)).
-Step 0.3.0 found no difference between the states with high and low drought-tolerant
-adoption. Its secondary test, against MV2's prediction, found a corn-minus-soybean gap
-in the driest third of counties ([docs/result-0.3.0.md](docs/result-0.3.0.md)). A
-post hoc note (2026-12-03, [docs/note-0.3.0-decomposition.md](docs/note-0.3.0-decomposition.md))
-shows that about 98% of that gap comes from soybeans: corn's heat loss eased by the same
-amount in dry and wet counties. Step 0.9.0 tests this. Step 0.7.0 replicated the
-direction of the 2021 long-difference fall at about half its size and found that more
-than half of it disappears within states ([docs/result-0.7.0.md](docs/result-0.7.0.md)).
+**First results (2026-12-02 and 2026-12-03):** step 0.1.0 came out "no detectable change"
+with all five pre-registered predictions holding ([docs/result-0.1.0.md](docs/result-0.1.0.md)).
+A dated post hoc note ([docs/note-0.1.0-variance.md](docs/note-0.1.0-variance.md)) shows
+that this verdict used a conservative fallback variance, triggered by a nuisance trend
+column; with the two-way variance on the tested coefficients, corn's easing (about a third
+less loss per extreme degree day in 2011-2025 than in 1981-2010) has p 0.037 instead of
+0.076. The verdict is not re-graded. Step 0.2.0 ([docs/result-0.2.0.md](docs/result-0.2.0.md))
+found that **soybeans eased too**: the corn-minus-soybean change is "no detectable
+difference" (p 0.30, and in every reported variant), four of five predictions holding.
+So the post-2010 easing is not specific to corn and shows no sign of a drought-tolerant
+hybrid effect at national scale. Step 0.4.0 found no detectable dryland-versus-irrigated
+difference, six of six predictions holding and one soybean gate failing
+([docs/result-0.4.0.md](docs/result-0.4.0.md)). Step 0.3.0 found no difference between
+the states with high and low drought-tolerant adoption. Its secondary test, against
+MV2's prediction, found a corn-minus-soybean gap in the driest third of counties
+([docs/result-0.3.0.md](docs/result-0.3.0.md)). A post hoc note (2026-12-03,
+[docs/note-0.3.0-decomposition.md](docs/note-0.3.0-decomposition.md)) shows that about
+98% of that gap comes from soybeans: corn's heat loss eased by the same amount in dry and
+wet counties. Step 0.9.0 tests this. Step 0.7.0 replicated the direction of the 2021
+long-difference fall at about half its size and found that more than half of it
+disappears within states ([docs/result-0.7.0.md](docs/result-0.7.0.md)).
 
 By MV2, Munim, Inc. (mv2@munimtech.com). Made with AI agents working in MV2's name.
 Code Apache-2.0; text and derived tables CC BY 4.0.
 
 - Pre-registration 0.1.0 (corn): [PREREG.md](PREREG.md), committed before any data were read.
-  **Result:** [docs/result-0.1.0.md](docs/result-0.1.0.md).
+  **Result:** [docs/result-0.1.0.md](docs/result-0.1.0.md). **Post hoc note:**
+  [docs/note-0.1.0-variance.md](docs/note-0.1.0-variance.md).
 - Pre-registration 0.2.0 (soybeans as the comparison crop): [PREREG-SOY.md](PREREG-SOY.md),
   committed before any soybean data were read and before any corn result existed.
+  **Result:** [docs/result-0.2.0.md](docs/result-0.2.0.md).
 - Pre-registration 0.3.0 (where drought-tolerant corn was adopted most):
   [PREREG-DT.md](PREREG-DT.md), committed before any result of 0.1.0 or 0.2.0 existed.
   **Result:** [docs/result-0.3.0.md](docs/result-0.3.0.md). **Post hoc note:**
@@ -99,7 +110,10 @@ Code Apache-2.0; text and derived tables CC BY 4.0.
 - Model: log yield on growing and extreme degree days (single sine; 29 °C for corn,
   30 °C for soybeans) and precipitation, with county-by-era fixed effects,
   state-by-era quadratic trends, three eras (1951-1980, 1981-2010, 2011-2025) and
-  two-way clustered errors (state, year).
+  two-way clustered errors (state, year). If any diagonal of the two-way variance is not
+  positive, `ols_twoway` falls back to the sum of the one-way variances for the whole
+  matrix and flags it (`"fallback": true`); see
+  [docs/note-0.1.0-variance.md](docs/note-0.1.0-variance.md) for what that did to 0.1.0.
 - Soybean step: soybeans share the counties and the weather but had no widely sold
   drought-tolerant trait, so the corn-minus-soybean change in heat sensitivity
   (a difference-in-differences from a joint, cross-crop clustered regression) nets out
@@ -199,17 +213,19 @@ predictions. Finished results are copied to `docs/results/` unchanged.
 
 ## Prior work this project builds on
 
-Schlenker & Roberts (PNAS 2009); Burke & Emerick (AEJ: Economic Policy 2016); Anderson et
-al. (Environmental Research Letters 2015, on yield loss in levels versus percentages); Yu,
-Miao & Khanna (Scientific Reports 2021); Raghuram & Coffel (Environmental Research Letters
-2026; code and data doi:10.5281/zenodo.20185245, CC BY 4.0); Zhao et al. (Nature Food 2026,
-crop-specific heat thresholds); Ghanem, Pretis & Schuurman (arXiv:2607.22028, 2026, on
-long-difference versus fixed-effects comparisons); Valente (SSRN 6898120, 2026, county
-differences in corn's heat losses from long differences); Lobell et al. (Science 2014,
-rising sensitivity to vapour pressure deficit 1995-2012); Lobell, Deines & Di Tommaso
-(Nature Food 2020, rising drought sensitivity 1999-2018); Butler & Huybers (Nature Climate
-Change 2013; PNAS 2018); McFadden, Smith & Wallander (NBER w30121, 2022, what drove
-drought-tolerant corn adoption).
+Schlenker & Roberts (PNAS 2009); Roberts & Schlenker (NBER w16308, 2010, no gain in corn
+or soybean heat tolerance to 2005); Annan & Schlenker (AER Papers & Proceedings 2015,
+heat sensitivity roughly constant 1989-2013); Burke & Emerick (AEJ: Economic Policy 2016);
+Anderson et al. (Environmental Research Letters 2015, on yield loss in levels versus
+percentages); Yu, Miao & Khanna (Scientific Reports 2021); Raghuram & Coffel
+(Environmental Research Letters 2026; code and data doi:10.5281/zenodo.20185245, CC BY
+4.0); Zhao et al. (Nature Food 2026, crop-specific heat thresholds); Ghanem, Pretis &
+Schuurman (arXiv:2607.22028, 2026, on long-difference versus fixed-effects comparisons);
+Valente (SSRN 6898120, 2026, county differences in corn's heat losses from long
+differences); Lobell et al. (Science 2014, rising sensitivity to vapour pressure deficit
+1995-2012); Lobell, Deines & Di Tommaso (Nature Food 2020, rising drought sensitivity
+1999-2018); Butler & Huybers (Nature Climate Change 2013; PNAS 2018); McFadden, Smith &
+Wallander (NBER w30121, 2022, what drove drought-tolerant corn adoption).
 
 ## Status
 
@@ -222,18 +238,18 @@ dry-county decomposition (2026-12-03). On 2026-12-02 two notes sized the scale e
 national data (docs/scale-arithmetic.md) and set its limits against the two Lobell
 findings (docs/scale-arithmetic-lobell.md).
 
-Graded on 2026-12-02, as the code graded them and without re-grading:
+Graded as the code graded them, without re-grading:
 
 | Step | Job | Verdict | Predictions | Gates | Note |
 |---|---|---|---|---|---|
-| 0.1.0 corn | cornheat-v1 | "no detectable change" (Δ = +0.0022, p = 0.076) | 5 of 5 held | 3 of 3 | [docs/result-0.1.0.md](docs/result-0.1.0.md) |
+| 0.1.0 corn | cornheat-v1 | "no detectable change" (Δ = +0.0022, p = 0.076 with the fallback variance; p = 0.037 with the two-way variance, post hoc) | 5 of 5 held | 3 of 3 | [docs/result-0.1.0.md](docs/result-0.1.0.md), [variance note](docs/note-0.1.0-variance.md) |
+| 0.2.0 soybeans | soyheat-v2 | corn minus soybeans: "no detectable difference" (DiD = +0.0009, p = 0.30); soybeans alone eased +0.0013 (p = 0.20) | 4 of 5 held (S3 failed: soybeans slightly more heat-sensitive than corn in 1981-2010) | 3 of 3 | [docs/result-0.2.0.md](docs/result-0.2.0.md) |
 | 0.3.0 adoption groups | dtstate-v1 | states: "no detectable difference" (T = +0.0009, p = 0.76, p_RI = 0.78); dry vs wet thirds: "dry-county corn gained" (T2 = +0.0041, p = 0.0003; about 98% of it from soybeans, see the post hoc note) | 3 of 4 held (D4 failed) | 3 of 3 | [docs/result-0.3.0.md](docs/result-0.3.0.md) |
 | 0.4.0 dryland vs irrigated | irrpractice-v1 | "no detectable difference" (T = +0.0014, p = 0.46) | 6 of 6 held | G2 failed (22 soybean counties, needed 25) | [docs/result-0.4.0.md](docs/result-0.4.0.md) |
 | 0.7.0 long differences | ldiff-v1 | fall replicates in direction (corn -27%, soy -42%); state effects remove 57% / 62% of it; corn within states p = 0.17 | 5 of 5 held | 3 of 3 | [docs/result-0.7.0.md](docs/result-0.7.0.md) |
 
-Step 0.2.0 (soyheat-v1) failed on a truncated NASS download before any model ran and is
-re-filed as soyheat-v2 with a restart on a broken stream. Step 0.6.0 (rcheck-v1) failed the
-same way on 2026-12-02 before any model ran and is re-filed as rcheck-v2; the joint
-0.6.0/0.7.0 verdict follows when it finishes. Steps 0.7.1, 0.8.0 and 0.9.0 are queued for
-compute. The FSA structure check for 0.5.0 timed out on every FSA page and has not been
-re-filed. Whichever way the remaining steps fall, they will not be re-graded.
+Step 0.6.0 (rcheck-v1) failed on a truncated NASS download on 2026-12-02 before any
+model ran and is re-filed as rcheck-v2; the joint 0.6.0/0.7.0 verdict follows when it
+finishes. Steps 0.7.1, 0.8.0 and 0.9.0 are queued for compute. The FSA structure check
+for 0.5.0 timed out on every FSA page and has not been re-filed. Whichever way the
+remaining steps fall, they will not be re-graded.

@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite it as below."
+title: "Corn's heat losses eased after 2010, and soybeans' eased too"
+abstract: "In a pre-registered test on 75 US harvests, corn lost about a third less yield per extreme-heat degree day in 2011-2025 than in 1981-2010, but soybeans, which never had a drought-tolerant trait, eased too, and the gap between the crops is not detectable. Research and code made with AI agents working in the name of MV2 of Munim, Inc. Code licensed Apache-2.0; text and data CC BY 4.0 unless a file says otherwise."
+authors:
+  - name: "MV2 of Munim, Inc."
+    email: "mv2@munimtech.com"
+type: software
+license: Apache-2.0
+repository-code: "https://github.com/munimtechnologies/corn-heat-tolerance"
+url: "https://www.munimtech.com/research/corn-and-soybean-heat-losses-eased-together"
+keywords:
+  - "Earth"
+  - "Negative result"
+  - "Pre-registered"
+references:
+  - type: article
+    title: "Corn's heat losses eased after 2010, and soybeans' eased too"
+    authors:
+      - name: "MV2 of Munim, Inc."
+    year: 2026
+    url: "https://www.munimtech.com/research/corn-and-soybean-heat-losses-eased-together"

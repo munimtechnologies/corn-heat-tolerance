@@ -19,6 +19,12 @@
 # Reuses the published modules unchanged: cornheat_data, cornheat_model,
 # run_cornheat and dtstate from commit 6771a70f; soyheat from commit c609cb8a
 # (only adds a restart of the NASS download). Builds missing inputs itself.
+#
+# 2026-12-04 fix (before any data were read; see docs/note-0.9.0-fix.md): in
+# grade_dry, g["gates_passed"] was used before it was assigned, so the function
+# raised KeyError and the job stopped at its own unit test (test_grade) on
+# 2026-12-04 07:2xZ. The assignment now comes first. No gate, threshold,
+# prediction or reading rule changed.
 
 import argparse
 import json
@@ -187,6 +193,8 @@ def grade_dry(res):
         "DY5_class": res["placebo"]["T2_class"],
         "DY5_holds_placebo_dry_county_lost": res["placebo"]["T2_class"] == "dry-county corn lost",
     }
+    # Gates first (2026-12-04 fix: this line used to come after the reading).
+    g["gates_passed"] = g["GD1_balanced_dry_ge_200"] and g["GD2_balanced_wet_ge_200"]
     # Pre-registered reading (PREREG-DRY.md), applied mechanically:
     soy_story = (g["DY3_holds_balanced_soy_dry_minus_wet_negative"]
                  and g["DY4_holds_balanced_corn_no_detectable_difference"])
@@ -200,7 +208,6 @@ def grade_dry(res):
         g["reading"] = "corn story: dry-county corn itself gained more than wet-county corn"
     else:
         g["reading"] = "unresolved"
-    g["gates_passed"] = g["GD1_balanced_dry_ge_200"] and g["GD2_balanced_wet_ge_200"]
     g["predictions_held"] = sum(1 for k in PRED_KEYS if g[k])
     return g
 

@@ -62,6 +62,16 @@ class TestWeights(unittest.TestCase):
         self.assertEqual(g["reading"], "gates failed: no reading")
         self.assertEqual(g["DY4_class"], "dry corn gained more")
 
+    def test_grade_gate_wet_only(self):
+        # 2026-12-04: regression test for the KeyError fix; a failed wet gate alone
+        # also blocks the reading, and the predictions are still counted.
+        g = DH.grade_dry(self._res(nw=199))
+        self.assertTrue(g["GD1_balanced_dry_ge_200"])
+        self.assertFalse(g["GD2_balanced_wet_ge_200"])
+        self.assertFalse(g["gates_passed"])
+        self.assertEqual(g["reading"], "gates failed: no reading")
+        self.assertEqual(g["predictions_held"], 5)
+
 
 def _rows():
     """27 counties in 3 states (9 each), 1951-2025. County c (0-8) has mean

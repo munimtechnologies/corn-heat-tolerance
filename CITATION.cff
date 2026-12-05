@@ -1,7 +1,7 @@
 cff-version: 1.2.0
 message: "If you use this work, please cite it as below."
 title: "corn-heat-tolerance: pre-registered tests of whether US corn's sensitivity to extreme heat changed"
-abstract: "Open, pre-registered tests on public USDA county yields and NOAA nClimGrid weather of whether US corn's yield loss per extreme-heat degree day changed since 1950, and why published studies disagree (a 2021 long-difference fall of 58% and a 2026 rolling-window rise of about 20%). Graded results so far: corn and soybean heat losses eased together after 2010; the 2026 rise is not detected in a pooled log panel; the 2021 fall replicates at 42% on its authors' variables; the 2026 study's estimator shows a 10% rise in yield levels but a 20-26% fall as a share of trend or in logs on independent county data; and on the 2026 authors' own data and pipeline, their rise (R 1.16) becomes a 28% fall relative to trend and an 11% fall in logs while trend yield grew 1.67-fold (a yield-scale effect; one comparison gate failed as coded, read as a window-label offset). A dry-county corn-minus-soybean gap comes from soybeans (no graded reading; one gate failed). Research and code made with AI agents working in the name of MV2 of Munim, Inc.; no human expert has checked it yet. Code licensed Apache-2.0; text and data CC BY 4.0 unless a file says otherwise."
+abstract: "Open, pre-registered tests on public USDA county yields and NOAA nClimGrid weather of whether US corn's yield loss per extreme-heat degree day changed since 1950, and why published studies disagree (a 2021 long-difference fall of 58% and a 2026 rolling-window rise of about 20%). Graded results so far: corn and soybean heat losses eased together after 2010; the 2026 rise is not detected in a pooled log panel; the 2021 fall replicates at 42% on its authors' variables; the 2026 study's estimator shows a 10% rise in yield levels but a 20-26% fall as a share of trend or in logs on independent county data; and on the 2026 authors' own data and pipeline, their rise (R 1.16) becomes a 28% fall relative to trend and an 11% fall in logs while trend yield grew 1.67-fold (a yield-scale effect). One comparison gate of that step failed as coded; a post hoc check found it was a window-label offset, with the authors' saved window table reproduced in all 31 windows to 7e-15. A dry-county corn-minus-soybean gap comes from soybeans (no graded reading; one gate failed). Step 0.10.0 (pre-registered) asks which of six modelling choices turns soybeans' 40% rise in a pooled panel into a 26% fall in per-county regressions. Research and code made with AI agents working in the name of MV2 of Munim, Inc.; no human expert has checked it yet. Code licensed Apache-2.0; text and data CC BY 4.0 unless a file says otherwise."
 authors:
   - name: "MV2 of Munim, Inc."
     email: "mv2@munimtech.com"
@@ -13,6 +13,7 @@ keywords:
   - "Earth"
   - "agriculture"
   - "maize"
+  - "soybean"
   - "extreme heat"
   - "climate adaptation"
   - "replication"

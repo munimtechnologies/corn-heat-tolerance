@@ -7,9 +7,10 @@ end between 2005 and 2019. This project extends the test through the 2025 harves
 using public county data. Published studies also disagree about the direction: a 2021
 long-difference study in log yields reports that corn's loss per extreme-heat degree day
 fell by about half since 1960, and a 2026 rolling-window study in yield levels reports
-that it rose by about 20%. Steps 0.6.0, 0.7.0 and 0.7.1 test both on the same data, and
+that it rose by about 20%. Steps 0.6.0, 0.7.0 and 0.7.1 test both on the same data,
 steps 0.8.0 and 0.8.1 test whether the difference in yield scale (levels versus
-proportions) explains the contradiction.
+proportions) explains the contradiction, and step 0.10.0 asks which modelling choice
+decides the sign for soybeans.
 
 **On the authors' own data, the 2026 rise is a yield-scale effect too (2026-12-04):** step
 0.8.1 ([docs/result-0.8.1.md](docs/result-0.8.1.md)) re-ran Raghuram & Coffel's own pipeline
@@ -18,10 +19,18 @@ it reproduces their rise: R = 1.16 between the end windows (1.17 on their trend 
 and intercept we match). With only the yield scale changed, the same estimator shows a **28%
 fall relative to trend yield** (24% on the trend line) and an 11% fall in logs, while trend yield
 grew 1.67-fold. Five of five predictions held. **Gate RG1 failed as coded**: the comparison with
-their saved window table paired only 2 of 31 rows. The post hoc reading is a label offset (their
-table names windows by first year, ours by last year), supported by an eight-digit match; a
-check job is filed and nothing is re-graded. Without 2012, their unchanged pipeline shows no rise
-(R = 0.95, trend slope p = 0.79).
+their saved window table paired only 2 of 31 rows. A post hoc check on 2026-12-05
+([docs/note-0.8.1-rg1.md](docs/note-0.8.1-rg1.md), not a re-grade) confirmed the cause: their
+table names windows by first year and ours by last year; aligned, **all 31 saved windows match our
+re-run of their unchanged step to 7e-15** (relative). Without 2012, their unchanged pipeline shows
+no rise (R = 0.95, trend slope p = 0.79).
+
+**Next: which choice flips soybeans' sign (pre-registered 2026-12-05):** on the same county data,
+soybeans' heat sensitivity rose 40% in this project's pooled panel (0.6.0) and fell 26% in its
+per-county rolling estimator (0.8.0, log form). Step 0.10.0 ([PREREG-ESTDEP.md](PREREG-ESTDEP.md),
+`estdep.py`) runs all 64 combinations of the six choices that separate the two estimators
+(detrending, standardization, aggregation, weather terms, season, sample) for both crops and splits
+the gap among them by Shapley values with a 200-draw county bootstrap. Running.
 
 **The 2026 rise is a yield-scale effect on independent data (2026-12-03):** step 0.8.0
 ([docs/result-0.8.0.md](docs/result-0.8.0.md)) ran the 2026 study's own estimator
@@ -133,8 +142,10 @@ Code Apache-2.0; text and derived tables CC BY 4.0.
   as a gate (it must show a 10-30% rise and match their saved window values), rebuilds
   their standardized yield from their raw kg/ha stack, and re-runs it with only the yield
   scale changed (level, relative to trend, log). **Result:**
-  [docs/result-0.8.1.md](docs/result-0.8.1.md) (gate RG1 failed as coded; see the note there).
-  Post hoc check of RG1 (2026-12-04, not a re-grade): `rcz_rg1_check.py`.
+  [docs/result-0.8.1.md](docs/result-0.8.1.md) (gate RG1 failed as coded). **Post hoc
+  note:** [docs/note-0.8.1-rg1.md](docs/note-0.8.1-rg1.md) (2026-12-05, not a re-grade:
+  `rcz_rg1_check.py` found a 29-year window-label offset; aligned, 31 of 31 windows match
+  to 7e-15; output [docs/results/rcz_rg1_check.json](docs/results/rcz_rg1_check.json)).
 - Pre-registration 0.9.0 (is the dry-county result about corn or soybeans?):
   [PREREG-DRY.md](PREREG-DRY.md), committed on 2026-12-03 before `dryheat.py` read any
   data, and after 0.3.0 was graded (the known point estimates are stated in it). It
@@ -142,6 +153,15 @@ Code Apache-2.0; text and derived tables CC BY 4.0.
   that grew both crops in all three eras, and as a 1951-1980 vs 1981-2010 placebo, and
   applies a reading fixed in advance ("soybean see-saw", "soybean story", "corn story").
   **Result:** [docs/result-0.9.0.md](docs/result-0.9.0.md) (gate GD2 failed; no reading).
+- Pre-registration 0.10.0 (which modelling choice decides the sign?):
+  [PREREG-ESTDEP.md](PREREG-ESTDEP.md), committed on 2026-12-05 before any value of the
+  step was computed. Soybeans' R is 1.40 in the pooled panel of 0.6.0 and 0.74 in the
+  per-county log estimator of 0.8.0 on the same data. The step estimates all 64
+  combinations of the six choices that separate them, for corn and soybeans, splits
+  R_B - R_A by Shapley values with a 200-draw county bootstrap, gates the two corner
+  cells against `cornheat_model.fit` and `rcx.py` in the same run (1e-6), and grades five
+  predictions (EP1-EP5) and a fixed reading ("decisive", "shared", "unresolved").
+  **Result:** pending.
 - Note to 0.8.0, the size of the scale effect on national data:
   [docs/scale-arithmetic.md](docs/scale-arithmetic.md) (2026-12-02). With the authors'
   1960-2019 linear detrend, US trend yield is 1.63 times higher at the last window's
@@ -197,6 +217,9 @@ Code Apache-2.0; text and derived tables CC BY 4.0.
 - Scale step: the rolling-window estimator in level, relative and log form on the same
   counties, the trend-yield ratio a constant-share crop would show in levels, and a
   paired county bootstrap (reported only).
+- Estimator step (0.10.0): a 2^6 factorial over detrending, standardization,
+  aggregation, weather terms, season and sample between the pooled panel and the
+  per-county estimator, with a Shapley split of the change in R.
 
 ## Run
 
@@ -217,6 +240,14 @@ python lobell_scale.py --out lobell_scale_results.json
 python results_digest.py --results docs/results/cornheat_results.json --irr docs/results/irrpractice_results.json --out docs/results/cornheat_digest.json
 ```
 
+Step 0.10.0 fetches the earlier modules at their published commits, then runs:
+
+```
+python fetch_deps_ed.py
+python -m unittest -v test_estdep
+python estdep.py --data-dir /data --out-dir /out
+```
+
 Step 0.8.1 needs R (Debian `r-base-core`; the `raster` package is optional) and numpy:
 
 ```
@@ -233,8 +264,10 @@ files without keeping them. They cache only small derived tables under
 them). Results go to `<out-dir>/cornheat_results.json`, `soyheat_results.json`,
 `dtstate_results.json`, `irrpractice_results.json`, `rcheck_results.json`,
 `ldiff_results.json`, `ldiff_yu_results.json`, `rcx_results.json`,
-`dryheat_results.json` and `rcz_scale_results.json`, each with the automatic grading of its
-pre-registered predictions. Finished results are copied to `docs/results/` unchanged.
+`dryheat_results.json`, `rcz_scale_results.json`, `rcz_rg1_check.json` and
+`estdep_results.json`, each with the automatic grading of its pre-registered predictions
+(the RG1 check is post hoc and grades nothing). Finished results are copied to
+`docs/results/` unchanged.
 
 ## Files
 
@@ -261,9 +294,13 @@ pre-registered predictions. Finished results are copied to `docs/results/` uncha
   `setup_r.py` installs R in the job container
 - `rcz_rg1_check.py`: post hoc check (2026-12-04) of gate RG1 in 0.8.1: dumps the authors'
   saved window table again and compares it with the published unchanged series at every year
-  offset; not a re-grade
+  offset; not a re-grade (ran 2026-12-05; see docs/note-0.8.1-rg1.md)
 - `dryheat.py`: the dry-versus-wet decomposition, balanced panel, placebo and the 0.9.0
   grading
+- `estdep.py`: step 0.10.0, the 64-cell factorial between the pooled panel and the
+  per-county estimator, Shapley split, county bootstrap, gates G1-G3, EP1-EP5 grading and
+  the reading rule (numpy; imports `cornheat_model.py`, `run_cornheat.py` and `rcx.py`
+  fetched by `fetch_deps_ed.py`)
 - `scale_arith.py`: the trend-yield ratio and the shares lost in 1983, 1988 and 2012 on
   national yields, with the national series embedded (standard library only)
 - `lobell_scale.py`: the same arithmetic for the 1999-2018 window of Lobell, Deines & Di
@@ -276,14 +313,15 @@ pre-registered predictions. Finished results are copied to `docs/results/` uncha
   (file list, table shapes and column names; no values). It ran on 2026-12-03 and found the
   notebook, the standardized yield array and the raw kg/ha yield stack that 0.8.1 uses
 - `fetch_deps.py`, `fetch_deps_dt.py`, `fetch_deps_irr.py`, `fetch_deps_rc.py`,
-  `fetch_deps_ld.py`, `fetch_deps_yu.py`, `fetch_deps_rcx.py`, `fetch_deps_dry.py`: fetch
-  the earlier modules at their pre-registration commits; all but the first also refuse
-  to run until their pre-registration is public (`rcz_scale.py` does the same itself)
+  `fetch_deps_ld.py`, `fetch_deps_yu.py`, `fetch_deps_rcx.py`, `fetch_deps_dry.py`,
+  `fetch_deps_ed.py`: fetch the earlier modules at their pre-registration commits; all but
+  the first also refuse to run until their pre-registration is public (`rcz_scale.py` does
+  the same itself)
 - `test_cornheat.py`, `test_soyheat.py`, `test_dtstate.py`, `test_irrpractice.py`,
   `test_rcheck.py`, `test_ldiff.py`, `test_ldiff_yu.py`, `test_rcx.py`, `test_dryheat.py`,
   `test_scale_arith.py`, `test_lobell_scale.py`, `test_results_digest.py`,
-  `test_rcz_scale.py`, `test_rcz_rg1_check.py`: hand-checked unit tests and synthetic
-  recovery tests
+  `test_rcz_scale.py`, `test_rcz_rg1_check.py`, `test_estdep.py`: hand-checked unit tests
+  and synthetic recovery tests
 - `inspect_fsa.py` and `docs/`: the structure-only inspector and scoping notes for the
   FSA practice-yield step, written before any FSA yield was read, the two national scale
   notes, the result notes with their results files under `docs/results/`, and post hoc
@@ -316,10 +354,10 @@ dryland versus irrigated (all 2026-11-17), 0.6.0 replication of the June 2026
 rising-sensitivity result (2026-11-19), 0.7.0 reconciliation with the 2021
 falling-sensitivity result (2026-11-20), 0.7.1 the same on Yu et al.'s exact
 variables (2026-11-25), 0.8.0 the yield-scale test (2026-11-27), 0.9.0 the
-dry-county decomposition (2026-12-03) and 0.8.1 the yield-scale test on the authors' own
-data (2026-12-03). On 2026-12-02 two notes sized the scale effect on
-national data (docs/scale-arithmetic.md) and set its limits against the two Lobell
-findings (docs/scale-arithmetic-lobell.md).
+dry-county decomposition (2026-12-03), 0.8.1 the yield-scale test on the authors' own
+data (2026-12-03) and 0.10.0 the estimator decomposition (2026-12-05). On 2026-12-02 two
+notes sized the scale effect on national data (docs/scale-arithmetic.md) and set its
+limits against the two Lobell findings (docs/scale-arithmetic-lobell.md).
 
 Graded as the code graded them, without re-grading:
 
@@ -333,8 +371,9 @@ Graded as the code graded them, without re-grading:
 | 0.7.0 long differences | ldiff-v1 | fall replicates in direction (corn -27%, soy -42%); state effects remove 57% / 62% of it; corn within states p = 0.17 | 5 of 5 held | 3 of 3 | [docs/result-0.7.0.md](docs/result-0.7.0.md) |
 | 0.7.1 long differences, Yu et al.'s variables | ldiff-yu-v1 | fall replicates at 42% for corn and soybeans (Yu et al.: 58%, 55%); state effects remove 55% / 86% of eta; corn eta/beta within states -0.40 (post hoc reading) | 5 of 5 held | 3 of 3 | [docs/result-0.7.1.md](docs/result-0.7.1.md) |
 | 0.8.0 yield scale | rcx-v1 | "scale: the rise appears in yield levels only; per unit of yield, sensitivity did not rise" (R level 1.10, relative 0.74, log 0.80; to 2025 relative 0.69; trend yield 1.64) | 5 of 5 held | 3 of 3 | [docs/result-0.8.0.md](docs/result-0.8.0.md) |
-| 0.8.1 yield scale, authors' data | rcz-scale-v1 | "GATE FAILED (RG1); scale: the rise appears in yield levels only; per unit of yield, sensitivity did not rise" (their pipeline R 1.16; level 1.16, relative 0.72, log 0.89; trend yield 1.67; without 2012 their R 0.95) | 5 of 5 held | RG0, RG2 passed; RG1 failed as coded (window-label offset, post hoc reading) | [docs/result-0.8.1.md](docs/result-0.8.1.md) |
+| 0.8.1 yield scale, authors' data | rcz-scale-v1 | "GATE FAILED (RG1); scale: the rise appears in yield levels only; per unit of yield, sensitivity did not rise" (their pipeline R 1.16; level 1.16, relative 0.72, log 0.89; trend yield 1.67; without 2012 their R 0.95) | 5 of 5 held | RG0, RG2 passed; RG1 failed as coded (post hoc check: 29-year window-label offset, 31 of 31 windows match to 7e-15) | [docs/result-0.8.1.md](docs/result-0.8.1.md), [RG1 note](docs/note-0.8.1-rg1.md) |
 | 0.9.0 dry-county decomposition | dryheat-v2 | "gates failed: no reading" (balanced T2 +0.0031, p = 0.014; corn dry minus wet p = 0.74; soybean dry minus wet -0.0037, p = 0.008; placebo T2 -0.0029, p = 0.15) | 4 of 5 held (DY5 failed) | GD1 passed; GD2 failed (194 wet counties, needed 200) | [docs/result-0.9.0.md](docs/result-0.9.0.md) |
+| 0.10.0 estimator decomposition | estdep-v1 | pending | | | [PREREG-ESTDEP.md](PREREG-ESTDEP.md) |
 
 Joint verdict of 0.6.0 and 0.7.0 (pre-registered `reconcile` in `ldiff.py`, applied to the
 two graded files): "reconciled: the long-difference fall is between-state". It rests on the
@@ -342,5 +381,6 @@ direction of RC1 only (a 6% rise, p 0.64-0.72); see docs/result-0.6.0.md. Step 0
 post hoc, that this holds for the size of the change in log points and for soybeans, but
 corn's proportional fall (eta/beta) survives within states.
 
-All pre-registered steps so far are graded. The FSA structure check for 0.5.0 timed out
-on every FSA page and has not been re-filed. No step is ever re-graded.
+All pre-registered steps are graded except 0.10.0, which is running. The FSA structure
+check for 0.5.0 timed out on every FSA page and has not been re-filed. No step is ever
+re-graded.

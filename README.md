@@ -12,6 +12,19 @@ steps 0.8.0 and 0.8.1 test whether the difference in yield scale (levels versus
 proportions) explains the contradiction, and step 0.10.0 asks which modelling choice
 decides the sign for soybeans.
 
+**Pooling or averaging counties sets the sign of soybeans' heat trend (2026-12-07):** step
+0.10.0 ([docs/result-0.10.0.md](docs/result-0.10.0.md)) ran all 64 combinations of the six
+choices that separate this project's pooled panel (soybeans R = 1.40, a 40% rise) from its
+per-county log estimator (R = 0.74, a 26% fall) on the same county data, and split the gap by
+Shapley values with a 200-draw county bootstrap. Aggregation (one pooled regression versus the
+mean of per-county regressions) is the largest switch for both crops (soybeans -0.42 of the
+-0.66 gap; corn -0.18 of -0.26) and was largest in all 200 draws. For soybeans **all 32 pooled
+cells show a rise and 29 of 32 county-mean cells show a fall**. Gates G1-G3 passed and four of
+five predictions held (EP3 failed: the season window moves soybeans' R by 0.14). The reading
+as coded is **"shared: detrend, std, agg, weather, season"**, not "decisive": five switches
+have intervals excluding zero, and aggregation carries 49.93% of the summed absolute Shapley
+values, just under the 50% the rule required.
+
 **On the authors' own data, the 2026 rise is a yield-scale effect too (2026-12-04):** step
 0.8.1 ([docs/result-0.8.1.md](docs/result-0.8.1.md)) re-ran Raghuram & Coffel's own pipeline
 on their own Zenodo archive (pooled 45 km Midwest cells, 31 rolling 30-year windows). Unchanged,
@@ -24,13 +37,6 @@ their saved window table paired only 2 of 31 rows. A post hoc check on 2026-12-0
 table names windows by first year and ours by last year; aligned, **all 31 saved windows match our
 re-run of their unchanged step to 7e-15** (relative). Without 2012, their unchanged pipeline shows
 no rise (R = 0.95, trend slope p = 0.79).
-
-**Next: which choice flips soybeans' sign (pre-registered 2026-12-05):** on the same county data,
-soybeans' heat sensitivity rose 40% in this project's pooled panel (0.6.0) and fell 26% in its
-per-county rolling estimator (0.8.0, log form). Step 0.10.0 ([PREREG-ESTDEP.md](PREREG-ESTDEP.md),
-`estdep.py`) runs all 64 combinations of the six choices that separate the two estimators
-(detrending, standardization, aggregation, weather terms, season, sample) for both crops and splits
-the gap among them by Shapley values with a 200-draw county bootstrap. Running.
 
 **The 2026 rise is a yield-scale effect on independent data (2026-12-03):** step 0.8.0
 ([docs/result-0.8.0.md](docs/result-0.8.0.md)) ran the 2026 study's own estimator
@@ -85,7 +91,8 @@ The corn-minus-soybean change is "no detectable difference" (p 0.056, in corn's 
 and corn in the fastest-warming counties changed no differently from corn in the slowest.
 Four of five predictions held, three of three gates passed. The intervals are wide: a 20%
 proportional rise is not excluded. Across 46 rolling 30-year windows, corn's coefficient
-stays between 4% below and 10% above its 1951-1980 value.
+stays between 4% below and 10% above its 1951-1980 value. Step 0.10.0 later showed that
+soybeans' 40% rise here belongs to the pooled estimator (above).
 
 By MV2, Munim, Inc. (mv2@munimtech.com). Made with AI agents working in MV2's name.
 Code Apache-2.0; text and derived tables CC BY 4.0.
@@ -161,7 +168,8 @@ Code Apache-2.0; text and derived tables CC BY 4.0.
   R_B - R_A by Shapley values with a 200-draw county bootstrap, gates the two corner
   cells against `cornheat_model.fit` and `rcx.py` in the same run (1e-6), and grades five
   predictions (EP1-EP5) and a fixed reading ("decisive", "shared", "unresolved").
-  **Result:** pending.
+  **Result:** [docs/result-0.10.0.md](docs/result-0.10.0.md) (reading "shared"; 4 of 5;
+  output [docs/results/estdep_results.json](docs/results/estdep_results.json)).
 - Note to 0.8.0, the size of the scale effect on national data:
   [docs/scale-arithmetic.md](docs/scale-arithmetic.md) (2026-12-02). With the authors'
   1960-2019 linear detrend, US trend yield is 1.63 times higher at the last window's
@@ -240,7 +248,8 @@ python lobell_scale.py --out lobell_scale_results.json
 python results_digest.py --results docs/results/cornheat_results.json --irr docs/results/irrpractice_results.json --out docs/results/cornheat_digest.json
 ```
 
-Step 0.10.0 fetches the earlier modules at their published commits, then runs:
+Step 0.10.0 fetches the earlier modules at their published commits (`rcx.py` from `main`),
+then runs (about 5.5 hours on a 4-thread laptop CPU, most of it the bootstrap):
 
 ```
 python fetch_deps_ed.py
@@ -300,7 +309,7 @@ them). Results go to `<out-dir>/cornheat_results.json`, `soyheat_results.json`,
 - `estdep.py`: step 0.10.0, the 64-cell factorial between the pooled panel and the
   per-county estimator, Shapley split, county bootstrap, gates G1-G3, EP1-EP5 grading and
   the reading rule (numpy; imports `cornheat_model.py`, `run_cornheat.py` and `rcx.py`
-  fetched by `fetch_deps_ed.py`)
+  fetched by `fetch_deps_ed.py`; ran 2026-12-06, graded 2026-12-07)
 - `scale_arith.py`: the trend-yield ratio and the shares lost in 1983, 1988 and 2012 on
   national yields, with the national series embedded (standard library only)
 - `lobell_scale.py`: the same arithmetic for the 1999-2018 window of Lobell, Deines & Di
@@ -343,9 +352,11 @@ differences); Lobell et al. (Science 2014, rising sensitivity to vapour pressure
 1995-2012); Lobell, Deines & Di Tommaso (Nature Food 2020, rising drought sensitivity
 1999-2018); Butler & Huybers (Nature Climate Change 2013; PNAS 2018); McFadden, Smith &
 Wallander (NBER w30121, 2022, what drove drought-tolerant corn adoption); Keane & Neal
-(Quantitative Economics 2020, slope heterogeneity in heat sensitivity); the 2026 Nature
-Communications study of Chinese maize cultivars (doi:10.1038/s41467-026-71045-3), which
-distinguishes absolute from relative heat sensitivity across cultivar generations.
+(Quantitative Economics 2020, slope heterogeneity in heat sensitivity); Zhang, Malikov,
+Miao & Ghosh (AgEcon Search 343758, 2024, county-varying heat sensitivity with both
+adaptation and maladaptation); the 2026 Nature Communications study of Chinese maize
+cultivars (doi:10.1038/s41467-026-71045-3), which distinguishes absolute from relative
+heat sensitivity across cultivar generations.
 
 ## Status
 
@@ -355,9 +366,10 @@ rising-sensitivity result (2026-11-19), 0.7.0 reconciliation with the 2021
 falling-sensitivity result (2026-11-20), 0.7.1 the same on Yu et al.'s exact
 variables (2026-11-25), 0.8.0 the yield-scale test (2026-11-27), 0.9.0 the
 dry-county decomposition (2026-12-03), 0.8.1 the yield-scale test on the authors' own
-data (2026-12-03) and 0.10.0 the estimator decomposition (2026-12-05). On 2026-12-02 two
-notes sized the scale effect on national data (docs/scale-arithmetic.md) and set its
-limits against the two Lobell findings (docs/scale-arithmetic-lobell.md).
+data (2026-12-03) and 0.10.0 the estimator decomposition (2026-12-05, graded
+2026-12-07). On 2026-12-02 two notes sized the scale effect on national data
+(docs/scale-arithmetic.md) and set its limits against the two Lobell findings
+(docs/scale-arithmetic-lobell.md).
 
 Graded as the code graded them, without re-grading:
 
@@ -373,7 +385,7 @@ Graded as the code graded them, without re-grading:
 | 0.8.0 yield scale | rcx-v1 | "scale: the rise appears in yield levels only; per unit of yield, sensitivity did not rise" (R level 1.10, relative 0.74, log 0.80; to 2025 relative 0.69; trend yield 1.64) | 5 of 5 held | 3 of 3 | [docs/result-0.8.0.md](docs/result-0.8.0.md) |
 | 0.8.1 yield scale, authors' data | rcz-scale-v1 | "GATE FAILED (RG1); scale: the rise appears in yield levels only; per unit of yield, sensitivity did not rise" (their pipeline R 1.16; level 1.16, relative 0.72, log 0.89; trend yield 1.67; without 2012 their R 0.95) | 5 of 5 held | RG0, RG2 passed; RG1 failed as coded (post hoc check: 29-year window-label offset, 31 of 31 windows match to 7e-15) | [docs/result-0.8.1.md](docs/result-0.8.1.md), [RG1 note](docs/note-0.8.1-rg1.md) |
 | 0.9.0 dry-county decomposition | dryheat-v2 | "gates failed: no reading" (balanced T2 +0.0031, p = 0.014; corn dry minus wet p = 0.74; soybean dry minus wet -0.0037, p = 0.008; placebo T2 -0.0029, p = 0.15) | 4 of 5 held (DY5 failed) | GD1 passed; GD2 failed (194 wet counties, needed 200) | [docs/result-0.9.0.md](docs/result-0.9.0.md) |
-| 0.10.0 estimator decomposition | estdep-v1 | pending | | | [PREREG-ESTDEP.md](PREREG-ESTDEP.md) |
+| 0.10.0 estimator decomposition | estdep-v1 | "shared: detrend, std, agg, weather, season" (soybeans R_A 1.397, R_B 0.739; Shapley agg -0.421 of -0.659, 49.93% of summed abs. values; all 32 pooled cells rise, 29 of 32 county-mean cells fall; corn agg -0.183 of -0.263) | 4 of 5 held (EP3 failed: soybean season Shapley -0.139) | 3 of 3 | [docs/result-0.10.0.md](docs/result-0.10.0.md) |
 
 Joint verdict of 0.6.0 and 0.7.0 (pre-registered `reconcile` in `ldiff.py`, applied to the
 two graded files): "reconciled: the long-difference fall is between-state". It rests on the
@@ -381,6 +393,5 @@ direction of RC1 only (a 6% rise, p 0.64-0.72); see docs/result-0.6.0.md. Step 0
 post hoc, that this holds for the size of the change in log points and for soybeans, but
 corn's proportional fall (eta/beta) survives within states.
 
-All pre-registered steps are graded except 0.10.0, which is running. The FSA structure
-check for 0.5.0 timed out on every FSA page and has not been re-filed. No step is ever
-re-graded.
+All pre-registered steps are graded. The FSA structure check for 0.5.0 timed out on every
+FSA page and has not been re-filed. No step is ever re-graded.

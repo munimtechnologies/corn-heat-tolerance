@@ -10,7 +10,9 @@ fell by about half since 1960, and a 2026 rolling-window study in yield levels r
 that it rose by about 20%. Steps 0.6.0, 0.7.0 and 0.7.1 test both on the same data,
 steps 0.8.0 and 0.8.1 test whether the difference in yield scale (levels versus
 proportions) explains the contradiction, step 0.10.0 asks which modelling choice
-decides the sign for soybeans, and step 0.11.0 asks why that choice flips it.
+decides the sign for soybeans, step 0.11.0 asks why that choice flips it, and step 0.12.0
+(pre-registered 2026-12-08) asks whether soybeans' county-average fall tracks the heat
+variation that identifies each county's slope rather than adaptation.
 
 **Soybeans' flip needs two choices at once (2026-12-08):** step 0.11.0
 ([docs/result-0.11.0.md](docs/result-0.11.0.md)) wrote the pooled coefficient as an exact
@@ -197,6 +199,16 @@ Code Apache-2.0; text and derived tables CC BY 4.0.
   and per-county weights and slopes in `docs/results/wdecomp_counties_{soy,corn}.csv`).
   **Post hoc:** `wd_interact.py` (2026-12-08, not a re-grade) measures the interaction of
   own slopes and equal weights in the published cells and bootstrap draws.
+- Pre-registration 0.12.0 (does soybeans' county-average fall track the heat variation that
+  identifies it?): [PREREG-IDSPLIT.md](PREREG-IDSPLIT.md), committed on 2026-12-08 before any
+  value of the step was computed. For every county and window it computes the own residual
+  KDD variation that identifies the county's own slope, its change between windows (rho),
+  and the slope's precision; it compares the county-mean ratio across tertiles of rho,
+  between counties well identified in both windows and the rest, and under fixed precision
+  weights, with a 200-draw county bootstrap, four gates, five predictions (IP1-IP5) and a
+  fixed reading ("variance-linked", "adaptation-compatible", "mixed"). Classical measurement
+  error in gridded heat or a convex response would make a county's slope shrink where its
+  heat variation fell; adaptation would not line up with it. **Result:** waiting for its run.
 - Note to 0.8.0, the size of the scale effect on national data:
   [docs/scale-arithmetic.md](docs/scale-arithmetic.md) (2026-12-02). With the authors'
   1960-2019 linear detrend, US trend yield is 1.63 times higher at the last window's
@@ -258,6 +270,8 @@ Code Apache-2.0; text and derived tables CC BY 4.0.
 - Weighting step (0.11.0): the pooled coefficient as a variance-weighted mean of county
   slopes, and a 2^3 factorial (own versus pooled-residualised slopes, late-window weights,
   variance versus equal weights) between the pooled and county-mean cells of 0.10.0.
+- Identification step (0.12.0): the county-mean ratio split by each county's change in own
+  residual heat variation, by identifiability in both windows, and under precision weights.
 
 ## Run
 
@@ -298,6 +312,15 @@ python wdecomp.py --data-dir /data --out-dir /out
 python wd_interact.py --results docs/results/wdecomp_results.json --out /out/wd_interact.json
 ```
 
+Step 0.12.0 fetches `wdecomp.py` at the v0.17.0 commit and `estdep.py` with its modules at
+the v0.16.0 commit (blob shas and sizes checked), then runs:
+
+```
+python fetch_deps_id.py
+python -m unittest -v test_idsplit
+python idsplit.py --data-dir /data --out-dir /out
+```
+
 Step 0.8.1 needs R (Debian `r-base-core`; the `raster` package is optional) and numpy:
 
 ```
@@ -315,9 +338,9 @@ them). Results go to `<out-dir>/cornheat_results.json`, `soyheat_results.json`,
 `dtstate_results.json`, `irrpractice_results.json`, `rcheck_results.json`,
 `ldiff_results.json`, `ldiff_yu_results.json`, `rcx_results.json`,
 `dryheat_results.json`, `rcz_scale_results.json`, `rcz_rg1_check.json`,
-`estdep_results.json` and `wdecomp_results.json`, each with the automatic grading of its
-pre-registered predictions (the RG1 check and the interaction note are post hoc and grade
-nothing). Finished results are copied to `docs/results/` unchanged.
+`estdep_results.json`, `wdecomp_results.json` and `idsplit_results.json`, each with the
+automatic grading of its pre-registered predictions (the RG1 check and the interaction note
+are post hoc and grade nothing). Finished results are copied to `docs/results/` unchanged.
 
 ## Files
 
@@ -359,6 +382,11 @@ nothing). Finished results are copied to `docs/results/` unchanged.
   each bootstrap draw from its stored Shapley values and path steps and reports the
   own-slopes-by-equal-weights interaction with 5-95% intervals (standard library; not a
   re-grade)
+- `idsplit.py`: step 0.12.0, per-county own residual heat variation, its change between
+  windows and slope precision; county-mean ratios by tertile of that change, by
+  identifiability and under precision weights; county bootstrap, gates G1-G4, IP1-IP5
+  grading and the reading rule (numpy; imports `wdecomp.py` and `estdep.py` fetched by
+  `fetch_deps_id.py`; pre-registered 2026-12-08)
 - `scale_arith.py`: the trend-yield ratio and the shares lost in 1983, 1988 and 2012 on
   national yields, with the national series embedded (standard library only)
 - `lobell_scale.py`: the same arithmetic for the 1999-2018 window of Lobell, Deines & Di
@@ -372,14 +400,17 @@ nothing). Finished results are copied to `docs/results/` unchanged.
   notebook, the standardized yield array and the raw kg/ha yield stack that 0.8.1 uses
 - `fetch_deps.py`, `fetch_deps_dt.py`, `fetch_deps_irr.py`, `fetch_deps_rc.py`,
   `fetch_deps_ld.py`, `fetch_deps_yu.py`, `fetch_deps_rcx.py`, `fetch_deps_dry.py`,
-  `fetch_deps_ed.py`, `fetch_deps_wd.py`: fetch the earlier modules at their
-  pre-registration commits; all but the first also refuse to run until their
+  `fetch_deps_ed.py`, `fetch_deps_wd.py`, `fetch_deps_id.py`: fetch the earlier modules at
+  their pre-registration commits; all but the first also refuse to run until their
   pre-registration is public (`rcz_scale.py` does the same itself)
 - `test_cornheat.py`, `test_soyheat.py`, `test_dtstate.py`, `test_irrpractice.py`,
   `test_rcheck.py`, `test_ldiff.py`, `test_ldiff_yu.py`, `test_rcx.py`, `test_dryheat.py`,
   `test_scale_arith.py`, `test_lobell_scale.py`, `test_results_digest.py`,
   `test_rcz_scale.py`, `test_rcz_rg1_check.py`, `test_estdep.py`, `test_wdecomp.py`,
-  `test_wd_interact.py`: hand-checked unit tests and synthetic recovery tests
+  `test_wd_interact.py`, `test_idsplit.py`: hand-checked unit tests and synthetic recovery
+  tests (`test_idsplit.py` includes a synthetic dry run in which classical measurement error
+  in heat, with no change in true sensitivity, produces the tertile contrast and its absence
+  does not)
 - `inspect_fsa.py` and `docs/`: the structure-only inspector and scoping notes for the
   FSA practice-yield step, written before any FSA yield was read, the two national scale
   notes, the result notes with their results files under `docs/results/`, and post hoc
@@ -408,7 +439,11 @@ cultivars (doi:10.1038/s41467-026-71045-3), which distinguishes absolute from re
 heat sensitivity across cultivar generations. For step 0.11.0: Gibbons, Suarez Serrato &
 Urbancic (J. Econometric Methods 2019, fixed effects as a variance-weighted mean of unit
 slopes); Pesaran and co-authors (arXiv:2310.11680, fixed-effects versus mean-group weights
-in short heterogeneous panels).
+in short heterogeneous panels). For step 0.12.0: the 2024 Nature Communications study of
+gridded daily temperature and US yields (doi:10.1038/s41467-024-48388-w, attenuation from
+measurement error in gridded data); Wolkovich et al. (2021, "A simple explanation for
+declining temperature sensitivity with warming"); the Stanford King Center working paper
+wp2069 (2024, "Are We Adapting to Climate Change?").
 
 ## Status
 
@@ -419,9 +454,10 @@ falling-sensitivity result (2026-11-20), 0.7.1 the same on Yu et al.'s exact
 variables (2026-11-25), 0.8.0 the yield-scale test (2026-11-27), 0.9.0 the
 dry-county decomposition (2026-12-03), 0.8.1 the yield-scale test on the authors' own
 data (2026-12-03), 0.10.0 the estimator decomposition (2026-12-05, graded
-2026-12-07) and 0.11.0 the weighting decomposition (2026-12-07, graded 2026-12-08). On
-2026-12-02 two notes sized the scale effect on national data (docs/scale-arithmetic.md)
-and set its limits against the two Lobell findings (docs/scale-arithmetic-lobell.md).
+2026-12-07), 0.11.0 the weighting decomposition (2026-12-07, graded 2026-12-08) and 0.12.0
+the identification split (2026-12-08, waiting for its run). On 2026-12-02 two notes sized
+the scale effect on national data (docs/scale-arithmetic.md) and set its limits against the
+two Lobell findings (docs/scale-arithmetic-lobell.md).
 
 Graded as the code graded them, without re-grading:
 
@@ -446,5 +482,6 @@ direction of RC1 only (a 6% rise, p 0.64-0.72); see docs/result-0.6.0.md. Step 0
 post hoc, that this holds for the size of the change in log points and for soybeans, but
 corn's proportional fall (eta/beta) survives within states.
 
-All pre-registered steps are graded. The FSA structure check for 0.5.0 timed out on every
-FSA page and has not been re-filed. No step is ever re-graded.
+All pre-registered steps up to 0.11.0 are graded; 0.12.0 is waiting for its run. The FSA
+structure check for 0.5.0 timed out on every FSA page and has not been re-filed. No step is
+ever re-graded.

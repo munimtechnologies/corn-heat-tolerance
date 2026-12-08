@@ -1,0 +1,15 @@
+{
+ "source_url": "https://www.nass.usda.gov/sites/default/files/datasets/qs.crops_20261205.txt.gz",
+ "county_years_with_yield": {
+  "soy": 122686,
+  "corn": 186179
+ },
+ "duplicate_conflicts": 0,
+ "stream_attempts": 1,
+ "yield_short_descs_seen": {
+  "CORN, GRAIN - YIELD, MEASURED IN BU / ACRE": 191410,
+  "SOYBEANS - YIELD, MEASURED IN BU / ACRE": 127788,
+  "CORN, GRAIN - YIELD, MEASURED IN BU / NET PLANTED ACRE": 20985,
+  "SOYBEANS - YIELD, MEASURED IN BU / NET PLANTED ACRE": 3153
+ }
+}

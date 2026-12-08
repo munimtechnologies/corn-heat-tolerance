@@ -9,8 +9,22 @@ long-difference study in log yields reports that corn's loss per extreme-heat de
 fell by about half since 1960, and a 2026 rolling-window study in yield levels reports
 that it rose by about 20%. Steps 0.6.0, 0.7.0 and 0.7.1 test both on the same data,
 steps 0.8.0 and 0.8.1 test whether the difference in yield scale (levels versus
-proportions) explains the contradiction, and step 0.10.0 asks which modelling choice
-decides the sign for soybeans.
+proportions) explains the contradiction, step 0.10.0 asks which modelling choice
+decides the sign for soybeans, and step 0.11.0 asks why that choice flips it.
+
+**Soybeans' flip needs two choices at once (2026-12-08):** step 0.11.0
+([docs/result-0.11.0.md](docs/result-0.11.0.md)) wrote the pooled coefficient as an exact
+weighted mean of county slopes (weights = each county's share of residual heat variation) and
+split the move from the pooled ratio (soybeans R = 1.373, a rise) to the county-mean ratio
+(R = 0.900, a fall) into three switches: own versus pooled-residualised county slopes, the
+late window's weights, and variance versus equal weights. Gates G1-G3 passed (identities to
+3e-15). Four of five predictions held; **WP1 failed and the pre-registered reading for soybeans
+is "nuisance"** (own slopes, Shapley -0.296, against weighting 0.267; "nuisance" in 143 of 200
+bootstrap draws). Corn's reading is "weighting (level-led)" in all 200 draws. The top quarter of
+soybean counties by weight (mostly Kansas and Missouri; 61-65% of all weight) rises (R 1.57)
+while the other 591 counties fall (R 0.77). A post hoc reading of the graded cells (not a
+re-grade): neither switch alone removes soybeans' rise (own slopes 1.262, equal weights 1.371);
+only both together give 0.900, an interaction of -0.361, about 76% of the gap.
 
 **Pooling or averaging counties sets the sign of soybeans' heat trend (2026-12-07):** step
 0.10.0 ([docs/result-0.10.0.md](docs/result-0.10.0.md)) ran all 64 combinations of the six
@@ -170,6 +184,19 @@ Code Apache-2.0; text and derived tables CC BY 4.0.
   predictions (EP1-EP5) and a fixed reading ("decisive", "shared", "unresolved").
   **Result:** [docs/result-0.10.0.md](docs/result-0.10.0.md) (reading "shared"; 4 of 5;
   output [docs/results/estdep_results.json](docs/results/estdep_results.json)).
+- Pre-registration 0.11.0 (is the pooled-versus-averaged reversal a weighting effect?):
+  [PREREG-WDECOMP.md](PREREG-WDECOMP.md), committed on 2026-12-07 (release v0.17.0) before
+  any value of the step was computed. A pooled county-effects coefficient is an exact
+  weighted mean of county slopes (Frisch-Waugh-Lovell), weights equal to each county's share
+  of residual KDD variation. The step computes all 8 cells of three switches (nuis, shift,
+  eq) between the pooled cell and the county-mean cell of 0.10.0, a Shapley split, a
+  fixed-order path, county groups by weight and a state ranking, with a 200-draw county
+  bootstrap, three gates and five predictions (WP1-WP5). **Result:**
+  [docs/result-0.11.0.md](docs/result-0.11.0.md) (soybeans "nuisance", corn "weighting
+  (level-led)"; 4 of 5; output [docs/results/wdecomp_results.json](docs/results/wdecomp_results.json)
+  and per-county weights and slopes in `docs/results/wdecomp_counties_{soy,corn}.csv`).
+  **Post hoc:** `wd_interact.py` (2026-12-08, not a re-grade) measures the interaction of
+  own slopes and equal weights in the published cells and bootstrap draws.
 - Note to 0.8.0, the size of the scale effect on national data:
   [docs/scale-arithmetic.md](docs/scale-arithmetic.md) (2026-12-02). With the authors'
   1960-2019 linear detrend, US trend yield is 1.63 times higher at the last window's
@@ -228,6 +255,9 @@ Code Apache-2.0; text and derived tables CC BY 4.0.
 - Estimator step (0.10.0): a 2^6 factorial over detrending, standardization,
   aggregation, weather terms, season and sample between the pooled panel and the
   per-county estimator, with a Shapley split of the change in R.
+- Weighting step (0.11.0): the pooled coefficient as a variance-weighted mean of county
+  slopes, and a 2^3 factorial (own versus pooled-residualised slopes, late-window weights,
+  variance versus equal weights) between the pooled and county-mean cells of 0.10.0.
 
 ## Run
 
@@ -257,6 +287,17 @@ python -m unittest -v test_estdep
 python estdep.py --data-dir /data --out-dir /out
 ```
 
+Step 0.11.0 fetches `estdep.py` and its modules at the v0.16.0 commit (blob shas checked),
+then runs (about 1.5 hours on a 4-thread laptop CPU including the NASS stream); the post hoc
+interaction note needs only the standard library:
+
+```
+python fetch_deps_wd.py
+python -m unittest -v test_wdecomp test_wd_interact
+python wdecomp.py --data-dir /data --out-dir /out
+python wd_interact.py --results docs/results/wdecomp_results.json --out /out/wd_interact.json
+```
+
 Step 0.8.1 needs R (Debian `r-base-core`; the `raster` package is optional) and numpy:
 
 ```
@@ -273,10 +314,10 @@ files without keeping them. They cache only small derived tables under
 them). Results go to `<out-dir>/cornheat_results.json`, `soyheat_results.json`,
 `dtstate_results.json`, `irrpractice_results.json`, `rcheck_results.json`,
 `ldiff_results.json`, `ldiff_yu_results.json`, `rcx_results.json`,
-`dryheat_results.json`, `rcz_scale_results.json`, `rcz_rg1_check.json` and
-`estdep_results.json`, each with the automatic grading of its pre-registered predictions
-(the RG1 check is post hoc and grades nothing). Finished results are copied to
-`docs/results/` unchanged.
+`dryheat_results.json`, `rcz_scale_results.json`, `rcz_rg1_check.json`,
+`estdep_results.json` and `wdecomp_results.json`, each with the automatic grading of its
+pre-registered predictions (the RG1 check and the interaction note are post hoc and grade
+nothing). Finished results are copied to `docs/results/` unchanged.
 
 ## Files
 
@@ -310,6 +351,14 @@ them). Results go to `<out-dir>/cornheat_results.json`, `soyheat_results.json`,
   per-county estimator, Shapley split, county bootstrap, gates G1-G3, EP1-EP5 grading and
   the reading rule (numpy; imports `cornheat_model.py`, `run_cornheat.py` and `rcx.py`
   fetched by `fetch_deps_ed.py`; ran 2026-12-06, graded 2026-12-07)
+- `wdecomp.py`: step 0.11.0, the weighting decomposition of the pooled-versus-mean gap,
+  8 cells, Shapley split and fixed path, groups and states by weight, county bootstrap, gates
+  G1-G3, WP1-WP5 grading and the reading rule (numpy; imports `estdep.py` fetched by
+  `fetch_deps_wd.py`; ran 2026-12-07, graded 2026-12-08)
+- `wd_interact.py`: post hoc note to 0.11.0 (2026-12-08): rebuilds every cell difference of
+  each bootstrap draw from its stored Shapley values and path steps and reports the
+  own-slopes-by-equal-weights interaction with 5-95% intervals (standard library; not a
+  re-grade)
 - `scale_arith.py`: the trend-yield ratio and the shares lost in 1983, 1988 and 2012 on
   national yields, with the national series embedded (standard library only)
 - `lobell_scale.py`: the same arithmetic for the 1999-2018 window of Lobell, Deines & Di
@@ -323,14 +372,14 @@ them). Results go to `<out-dir>/cornheat_results.json`, `soyheat_results.json`,
   notebook, the standardized yield array and the raw kg/ha yield stack that 0.8.1 uses
 - `fetch_deps.py`, `fetch_deps_dt.py`, `fetch_deps_irr.py`, `fetch_deps_rc.py`,
   `fetch_deps_ld.py`, `fetch_deps_yu.py`, `fetch_deps_rcx.py`, `fetch_deps_dry.py`,
-  `fetch_deps_ed.py`: fetch the earlier modules at their pre-registration commits; all but
-  the first also refuse to run until their pre-registration is public (`rcz_scale.py` does
-  the same itself)
+  `fetch_deps_ed.py`, `fetch_deps_wd.py`: fetch the earlier modules at their
+  pre-registration commits; all but the first also refuse to run until their
+  pre-registration is public (`rcz_scale.py` does the same itself)
 - `test_cornheat.py`, `test_soyheat.py`, `test_dtstate.py`, `test_irrpractice.py`,
   `test_rcheck.py`, `test_ldiff.py`, `test_ldiff_yu.py`, `test_rcx.py`, `test_dryheat.py`,
   `test_scale_arith.py`, `test_lobell_scale.py`, `test_results_digest.py`,
-  `test_rcz_scale.py`, `test_rcz_rg1_check.py`, `test_estdep.py`: hand-checked unit tests
-  and synthetic recovery tests
+  `test_rcz_scale.py`, `test_rcz_rg1_check.py`, `test_estdep.py`, `test_wdecomp.py`,
+  `test_wd_interact.py`: hand-checked unit tests and synthetic recovery tests
 - `inspect_fsa.py` and `docs/`: the structure-only inspector and scoping notes for the
   FSA practice-yield step, written before any FSA yield was read, the two national scale
   notes, the result notes with their results files under `docs/results/`, and post hoc
@@ -356,7 +405,10 @@ Wallander (NBER w30121, 2022, what drove drought-tolerant corn adoption); Keane 
 Miao & Ghosh (AgEcon Search 343758, 2024, county-varying heat sensitivity with both
 adaptation and maladaptation); the 2026 Nature Communications study of Chinese maize
 cultivars (doi:10.1038/s41467-026-71045-3), which distinguishes absolute from relative
-heat sensitivity across cultivar generations.
+heat sensitivity across cultivar generations. For step 0.11.0: Gibbons, Suarez Serrato &
+Urbancic (J. Econometric Methods 2019, fixed effects as a variance-weighted mean of unit
+slopes); Pesaran and co-authors (arXiv:2310.11680, fixed-effects versus mean-group weights
+in short heterogeneous panels).
 
 ## Status
 
@@ -366,10 +418,10 @@ rising-sensitivity result (2026-11-19), 0.7.0 reconciliation with the 2021
 falling-sensitivity result (2026-11-20), 0.7.1 the same on Yu et al.'s exact
 variables (2026-11-25), 0.8.0 the yield-scale test (2026-11-27), 0.9.0 the
 dry-county decomposition (2026-12-03), 0.8.1 the yield-scale test on the authors' own
-data (2026-12-03) and 0.10.0 the estimator decomposition (2026-12-05, graded
-2026-12-07). On 2026-12-02 two notes sized the scale effect on national data
-(docs/scale-arithmetic.md) and set its limits against the two Lobell findings
-(docs/scale-arithmetic-lobell.md).
+data (2026-12-03), 0.10.0 the estimator decomposition (2026-12-05, graded
+2026-12-07) and 0.11.0 the weighting decomposition (2026-12-07, graded 2026-12-08). On
+2026-12-02 two notes sized the scale effect on national data (docs/scale-arithmetic.md)
+and set its limits against the two Lobell findings (docs/scale-arithmetic-lobell.md).
 
 Graded as the code graded them, without re-grading:
 
@@ -386,6 +438,7 @@ Graded as the code graded them, without re-grading:
 | 0.8.1 yield scale, authors' data | rcz-scale-v1 | "GATE FAILED (RG1); scale: the rise appears in yield levels only; per unit of yield, sensitivity did not rise" (their pipeline R 1.16; level 1.16, relative 0.72, log 0.89; trend yield 1.67; without 2012 their R 0.95) | 5 of 5 held | RG0, RG2 passed; RG1 failed as coded (post hoc check: 29-year window-label offset, 31 of 31 windows match to 7e-15) | [docs/result-0.8.1.md](docs/result-0.8.1.md), [RG1 note](docs/note-0.8.1-rg1.md) |
 | 0.9.0 dry-county decomposition | dryheat-v2 | "gates failed: no reading" (balanced T2 +0.0031, p = 0.014; corn dry minus wet p = 0.74; soybean dry minus wet -0.0037, p = 0.008; placebo T2 -0.0029, p = 0.15) | 4 of 5 held (DY5 failed) | GD1 passed; GD2 failed (194 wet counties, needed 200) | [docs/result-0.9.0.md](docs/result-0.9.0.md) |
 | 0.10.0 estimator decomposition | estdep-v1 | "shared: detrend, std, agg, weather, season" (soybeans R_A 1.397, R_B 0.739; Shapley agg -0.421 of -0.659, 49.93% of summed abs. values; all 32 pooled cells rise, 29 of 32 county-mean cells fall; corn agg -0.183 of -0.263) | 4 of 5 held (EP3 failed: soybean season Shapley -0.139) | 3 of 3 | [docs/result-0.10.0.md](docs/result-0.10.0.md) |
+| 0.11.0 weighting decomposition | wdecomp-v1 | soybeans "nuisance" (R_P 1.373, R_M 0.900; Shapley nuis -0.296, shift +0.045, eq -0.222; nuisance in 143 of 200 draws); corn "weighting (level-led)" (all 200 draws); soybean top quartile by weight R 1.57, rest 0.77 | 4 of 5 held (WP1 failed) | 3 of 3 | [docs/result-0.11.0.md](docs/result-0.11.0.md) |
 
 Joint verdict of 0.6.0 and 0.7.0 (pre-registered `reconcile` in `ldiff.py`, applied to the
 two graded files): "reconciled: the long-difference fall is between-state". It rests on the

@@ -11,8 +11,21 @@ that it rose by about 20%. Steps 0.6.0, 0.7.0 and 0.7.1 test both on the same da
 steps 0.8.0 and 0.8.1 test whether the difference in yield scale (levels versus
 proportions) explains the contradiction, step 0.10.0 asks which modelling choice
 decides the sign for soybeans, step 0.11.0 asks why that choice flips it, and step 0.12.0
-(pre-registered 2026-12-08) asks whether soybeans' county-average fall tracks the heat
-variation that identifies each county's slope rather than adaptation.
+asks whether soybeans' county-average fall tracks the heat variation that identifies each
+county's slope rather than adaptation.
+
+**Soybeans' fall does not follow the drop in heat variation (2026-12-08):** step 0.12.0
+([docs/result-0.12.0.md](docs/result-0.12.0.md)) measured, for each of 788 soybean and 867 corn
+counties, the year-to-year heat (KDD) variation that identifies its own heat slope in 1960-1989
+and 1990-2019. That variation fell in 94.5% of soybean counties (median residual sd 7.90 to 6.18).
+Measurement error in gridded heat, or a convex response, would put the fall in loss per hot
+degree day where the variation fell most. **It sits at the other end, in both crops:** soybeans
+R = 1.070 where variation fell most, 0.854 in the middle third, 0.748 where it fell least (corn
+1.110, 0.908, 0.843), with the reverse ordering in 0 of 200 bootstrap draws, so IP1 and IP5
+failed. Counties well identified in both windows rise (soybeans R 1.401, corn 1.115); the rest
+fall (0.660, 0.858); fixed precision weights give soybeans a rise (1.131). Gates G1-G4 passed;
+three of five predictions held; the pre-registered reading is **"mixed"** for soybeans (and for
+corn, reported) in all 200 draws.
 
 **Soybeans' flip needs two choices at once (2026-12-08):** step 0.11.0
 ([docs/result-0.11.0.md](docs/result-0.11.0.md)) wrote the pooled coefficient as an exact
@@ -200,15 +213,17 @@ Code Apache-2.0; text and derived tables CC BY 4.0.
   **Post hoc:** `wd_interact.py` (2026-12-08, not a re-grade) measures the interaction of
   own slopes and equal weights in the published cells and bootstrap draws.
 - Pre-registration 0.12.0 (does soybeans' county-average fall track the heat variation that
-  identifies it?): [PREREG-IDSPLIT.md](PREREG-IDSPLIT.md), committed on 2026-12-08 before any
-  value of the step was computed. For every county and window it computes the own residual
-  KDD variation that identifies the county's own slope, its change between windows (rho),
-  and the slope's precision; it compares the county-mean ratio across tertiles of rho,
-  between counties well identified in both windows and the rest, and under fixed precision
-  weights, with a 200-draw county bootstrap, four gates, five predictions (IP1-IP5) and a
-  fixed reading ("variance-linked", "adaptation-compatible", "mixed"). Classical measurement
-  error in gridded heat or a convex response would make a county's slope shrink where its
-  heat variation fell; adaptation would not line up with it. **Result:** waiting for its run.
+  identifies it?): [PREREG-IDSPLIT.md](PREREG-IDSPLIT.md), committed on 2026-12-08 (release
+  v0.19.0) before any value of the step was computed. For every county and window it computes
+  the own residual KDD variation that identifies the county's own slope, its change between
+  windows (rho), and the slope's precision; it compares the county-mean ratio across tertiles
+  of rho, between counties well identified in both windows and the rest, and under fixed
+  precision weights, with a 200-draw county bootstrap, four gates, five predictions (IP1-IP5)
+  and a fixed reading ("variance-linked", "adaptation-compatible", "mixed"). **Result:**
+  [docs/result-0.12.0.md](docs/result-0.12.0.md) (reading "mixed" for both crops; 3 of 5, IP1
+  and IP5 failed in the opposite direction; output
+  [docs/results/idsplit_results.json](docs/results/idsplit_results.json) and per-county terms in
+  `docs/results/idsplit_counties_{soy,corn}.csv`).
 - Note to 0.8.0, the size of the scale effect on national data:
   [docs/scale-arithmetic.md](docs/scale-arithmetic.md) (2026-12-02). With the authors'
   1960-2019 linear detrend, US trend yield is 1.63 times higher at the last window's
@@ -313,7 +328,8 @@ python wd_interact.py --results docs/results/wdecomp_results.json --out /out/wd_
 ```
 
 Step 0.12.0 fetches `wdecomp.py` at the v0.17.0 commit and `estdep.py` with its modules at
-the v0.16.0 commit (blob shas and sizes checked), then runs:
+the v0.16.0 commit (blob shas and sizes checked), then runs (about 50 minutes on a 4-thread
+laptop CPU including the NASS stream):
 
 ```
 python fetch_deps_id.py
@@ -386,7 +402,7 @@ are post hoc and grade nothing). Finished results are copied to `docs/results/` 
   windows and slope precision; county-mean ratios by tertile of that change, by
   identifiability and under precision weights; county bootstrap, gates G1-G4, IP1-IP5
   grading and the reading rule (numpy; imports `wdecomp.py` and `estdep.py` fetched by
-  `fetch_deps_id.py`; pre-registered 2026-12-08)
+  `fetch_deps_id.py`; ran and graded 2026-12-08)
 - `scale_arith.py`: the trend-yield ratio and the shares lost in 1983, 1988 and 2012 on
   national yields, with the national series embedded (standard library only)
 - `lobell_scale.py`: the same arithmetic for the 1999-2018 window of Lobell, Deines & Di
@@ -455,7 +471,7 @@ variables (2026-11-25), 0.8.0 the yield-scale test (2026-11-27), 0.9.0 the
 dry-county decomposition (2026-12-03), 0.8.1 the yield-scale test on the authors' own
 data (2026-12-03), 0.10.0 the estimator decomposition (2026-12-05, graded
 2026-12-07), 0.11.0 the weighting decomposition (2026-12-07, graded 2026-12-08) and 0.12.0
-the identification split (2026-12-08, waiting for its run). On 2026-12-02 two notes sized
+the identification split (2026-12-08, graded 2026-12-08). On 2026-12-02 two notes sized
 the scale effect on national data (docs/scale-arithmetic.md) and set its limits against the
 two Lobell findings (docs/scale-arithmetic-lobell.md).
 
@@ -475,6 +491,7 @@ Graded as the code graded them, without re-grading:
 | 0.9.0 dry-county decomposition | dryheat-v2 | "gates failed: no reading" (balanced T2 +0.0031, p = 0.014; corn dry minus wet p = 0.74; soybean dry minus wet -0.0037, p = 0.008; placebo T2 -0.0029, p = 0.15) | 4 of 5 held (DY5 failed) | GD1 passed; GD2 failed (194 wet counties, needed 200) | [docs/result-0.9.0.md](docs/result-0.9.0.md) |
 | 0.10.0 estimator decomposition | estdep-v1 | "shared: detrend, std, agg, weather, season" (soybeans R_A 1.397, R_B 0.739; Shapley agg -0.421 of -0.659, 49.93% of summed abs. values; all 32 pooled cells rise, 29 of 32 county-mean cells fall; corn agg -0.183 of -0.263) | 4 of 5 held (EP3 failed: soybean season Shapley -0.139) | 3 of 3 | [docs/result-0.10.0.md](docs/result-0.10.0.md) |
 | 0.11.0 weighting decomposition | wdecomp-v1 | soybeans "nuisance" (R_P 1.373, R_M 0.900; Shapley nuis -0.296, shift +0.045, eq -0.222; nuisance in 143 of 200 draws); corn "weighting (level-led)" (all 200 draws); soybean top quartile by weight R 1.57, rest 0.77 | 4 of 5 held (WP1 failed) | 3 of 3 | [docs/result-0.11.0.md](docs/result-0.11.0.md) |
+| 0.12.0 identification split | idsplit-v1 | soybeans "mixed" (tertiles of the change in heat variation R 1.070 / 0.854 / 0.748, reversed from IP1 in all 200 draws; identifiable 1.401, not 0.660; precision-weighted 1.131); corn "mixed" (1.110 / 0.908 / 0.843; 1.115 vs 0.858) | 3 of 5 held (IP1, IP5 failed) | 4 of 4 | [docs/result-0.12.0.md](docs/result-0.12.0.md) |
 
 Joint verdict of 0.6.0 and 0.7.0 (pre-registered `reconcile` in `ldiff.py`, applied to the
 two graded files): "reconciled: the long-difference fall is between-state". It rests on the
@@ -482,6 +499,5 @@ direction of RC1 only (a 6% rise, p 0.64-0.72); see docs/result-0.6.0.md. Step 0
 post hoc, that this holds for the size of the change in log points and for soybeans, but
 corn's proportional fall (eta/beta) survives within states.
 
-All pre-registered steps up to 0.11.0 are graded; 0.12.0 is waiting for its run. The FSA
-structure check for 0.5.0 timed out on every FSA page and has not been re-filed. No step is
-ever re-graded.
+All pre-registered steps up to 0.12.0 are graded. The FSA structure check for 0.5.0 timed
+out on every FSA page and has not been re-filed. No step is ever re-graded.

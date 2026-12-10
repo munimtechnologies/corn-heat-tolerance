@@ -108,9 +108,17 @@ variation, and only once each such county also gets its own growing-degree-day a
 coefficients. Whether that reflects real differences in how those counties respond or the
 weaker identification of a heat slope where heat varies little is not tested here.
 
-A bootstrap interval for the interaction is computed by `wd_interact.py` (post hoc, standard
-library) from the 200 draws stored in the results file; its output will be added as
-`docs/results/wd_interact.json` when the job returns.
+**Bootstrap interval for the interaction (added 2026-12-09, post hoc).** `wd_interact.py` rebuilt
+every cell difference of each of the 200 published bootstrap draws from its stored Shapley values
+and path steps (job wdinteract-v1, Dell, 2026-12-08 19:55-19:57Z; the rebuilt cells match the
+published cells to 0.0 for soybeans and 1.4e-17 for corn; output
+[results/wd_interact.json](results/wd_interact.json)). Soybeans: interaction -0.3607, 5-95%
+-0.4195 to -0.3032; negative in 200 of 200 draws and the largest of the three parts in 200 of
+200; its share of the gap 0.763 (0.624 to 0.943); main effects -0.1103 (-0.1510 to -0.0664) for
+own slopes and -0.0018 (-0.0633 to +0.0542) for equal weights. Corn: interaction -0.0207
+(-0.0468 to +0.0063), negative in 179 of 200 draws, the largest part in 17 of 200; main effects
+-0.0133 (-0.0392 to +0.0169) and -0.0621 (-0.0935 to -0.0323). So for soybeans the interaction is
+the dominant part in every draw, and for corn plain weighting (equal weights) is.
 
 ## Limits
 

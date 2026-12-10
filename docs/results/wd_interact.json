@@ -1,0 +1,88 @@
+{
+ "version": "0.11.0-interaction-note-1",
+ "post_hoc": true,
+ "regrades_nothing": true,
+ "source": "https://raw.githubusercontent.com/munimtechnologies/corn-heat-tolerance/main/docs/results/wdecomp_results.json",
+ "prereg_marker": "corn-heat-tolerance-0.11.0-wdecomp-prereg",
+ "graded_reading": "nuisance",
+ "soy": {
+  "point": {
+   "main_nuis": -0.11030465970913617,
+   "main_eq": -0.0017697285518489814,
+   "interaction": -0.36067348534428045,
+   "total": -0.4727478736052656,
+   "interaction_share": 0.7629298945201288,
+   "R_pooled": 1.3728011650170766,
+   "R_nuis_only": 1.2624965053079404,
+   "R_eq_only": 1.3710314364652276,
+   "R_nuis_and_eq": 0.900053291411811
+  },
+  "solve_vs_cells_max_abs_gap": 0.0,
+  "boot_efficiency_max_abs_gap": 1.1102230246251565e-16,
+  "draws": 200,
+  "p05_p95": {
+   "main_nuis": [
+    -0.1509716613687056,
+    -0.06636258468056626
+   ],
+   "main_eq": [
+    -0.0632510488615301,
+    0.05424622456646153
+   ],
+   "interaction": [
+    -0.41949911221239083,
+    -0.30315738795210745
+   ],
+   "total": [
+    -0.5291026334139652,
+    -0.40467956643928554
+   ],
+   "interaction_share": [
+    0.6236718984921061,
+    0.9433624464942069
+   ]
+  },
+  "draws_interaction_negative": 200,
+  "draws_interaction_largest_part": 200
+ },
+ "corn": {
+  "point": {
+   "main_nuis": -0.013279512123866466,
+   "main_eq": -0.062128263896123026,
+   "interaction": -0.020653448879266234,
+   "total": -0.09606122489925573,
+   "interaction_share": 0.2150029723327654,
+   "R_pooled": 1.055418426259222,
+   "R_nuis_only": 1.0421389141353556,
+   "R_eq_only": 0.9932901623630991,
+   "R_nuis_and_eq": 0.9593572013599664
+  },
+  "solve_vs_cells_max_abs_gap": 1.3877787807814457e-17,
+  "boot_efficiency_max_abs_gap": 2.7755575615628914e-17,
+  "draws": 200,
+  "p05_p95": {
+   "main_nuis": [
+    -0.03921999649670136,
+    0.01686379676486669
+   ],
+   "main_eq": [
+    -0.09348545213773611,
+    -0.03233806483281603
+   ],
+   "interaction": [
+    -0.046799220840907416,
+    0.006340332341304365
+   ],
+   "total": [
+    -0.13808331542334518,
+    -0.05085539595737705
+   ],
+   "interaction_share": [
+    -0.07160767005956346,
+    0.5279454990468597
+   ]
+  },
+  "draws_interaction_negative": 179,
+  "draws_interaction_largest_part": 17
+ }
+}

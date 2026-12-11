@@ -16,11 +16,19 @@ county's slope rather than adaptation, and step 0.13.0 asks whether the converge
 found between well- and poorly identified counties is a change between the two periods or
 appears inside any 30-year window.
 
-**Step 0.13.0 is pre-registered and running (2026-12-09):** [PREREG-PLACEBO.md](PREREG-PLACEBO.md)
-splits each 30-year window into 15-year halves (1960-1974 vs 1975-1989; 1990-2004 vs 2005-2019),
-recomputes the 0.12.0 group ratios between the halves with membership built from the other window,
-and reads "period change", "continuing", "mechanical" or "mixed" by a rule fixed in advance. No
-value of the step has been computed yet.
+**The convergence is two episodes, not a trend and not an estimator artefact (2026-12-11):**
+step 0.13.0 ([docs/result-0.13.0.md](docs/result-0.13.0.md)) split each 30-year window into
+15-year halves and recomputed the 0.12.0 group ratios between the halves, with group membership
+taken from the other window. Gates G1-G4 passed (the 0.12.0 values reproduced exactly); four of
+five predictions held; the pre-registered reading for soybeans is **"mixed"**: the 0.12.0 pattern
+(well-identified counties' loss per hot degree day rising, the rest falling) appears inside
+1960-1989 (R 1.01 against 0.59) but **reverses inside 1990-2019** (R 0.41 against 1.03; contrast
+-0.62, 5-95% -0.90 to -0.48), so comparing two sub-periods does not produce it on its own ("mixed"
+in 142 of 200 bootstrap draws, "period change" in 58, never "mechanical"). PP3 failed: the 0.12.0
+tertile reversal does not reproduce inside either window. A post hoc reading of the four halves:
+the poorly identified counties' fall happened between 1960-74 and 1975-89 and stayed flat; the
+well-identified counties' rise is one 1990-2004 episode (loss per hot degree day 0.56% to 1.06%,
+then 0.42% in 2005-19). Corn's reading is also "mixed".
 
 **Soybeans' fall does not follow the drop in heat variation (2026-12-08):** step 0.12.0
 ([docs/result-0.12.0.md](docs/result-0.12.0.md)) measured, for each of 788 soybean and 867 corn
@@ -248,7 +256,10 @@ Code Apache-2.0; text and derived tables CC BY 4.0.
   bootstrap, four gates, five predictions (PP1-PP5) and a fixed reading ("period change",
   "continuing", "mechanical", "mixed"). `test_placebo.py` dry-runs the design on synthetic
   panels with a one-time change (must read "period change") and a steady drift (must read
-  "continuing"). **Result:** not yet run.
+  "continuing"). **Result:** [docs/result-0.13.0.md](docs/result-0.13.0.md) (reading "mixed" for
+  both crops; 4 of 5, PP3 failed; output
+  [docs/results/placebo_results.json](docs/results/placebo_results.json) and per-county terms in
+  `docs/results/placebo_counties_{soy,corn}.csv`).
 - Note to 0.8.0, the size of the scale effect on national data:
   [docs/scale-arithmetic.md](docs/scale-arithmetic.md) (2026-12-02). With the authors'
   1960-2019 linear detrend, US trend yield is 1.63 times higher at the last window's
@@ -365,8 +376,9 @@ python idsplit.py --data-dir /data --out-dir /out
 ```
 
 Step 0.13.0 fetches `idsplit.py` at the v0.19.0 commit, `wdecomp.py` at v0.17.0 and `estdep.py`
-with its modules at v0.16.0 (blob shas and sizes checked), then runs (several hours on a
-4-thread laptop CPU: the bootstrap builds five detrended samples per draw):
+with its modules at v0.16.0 (blob shas and sizes checked), then runs (about 3.5 hours on a
+4-thread laptop CPU including the NASS stream; the bootstrap builds five detrended samples per
+draw):
 
 ```
 python fetch_deps_pl.py
@@ -445,7 +457,8 @@ copied to `docs/results/` unchanged.
   halves of each window (same specification per half, membership from the other window),
   the cross-window contrast with single-window membership, a bridge, county bootstrap,
   gates G1-G4, PP1-PP5 grading and the reading rule (numpy; imports `idsplit.py`,
-  `wdecomp.py` and `estdep.py` fetched by `fetch_deps_pl.py`; pre-registered 2026-12-09)
+  `wdecomp.py` and `estdep.py` fetched by `fetch_deps_pl.py`; pre-registered 2026-12-09, ran
+  2026-12-10 as job placebo-v1, graded 2026-12-11)
 - `scale_arith.py`: the trend-yield ratio and the shares lost in 1983, 1988 and 2012 on
   national yields, with the national series embedded (standard library only)
 - `lobell_scale.py`: the same arithmetic for the 1999-2018 window of Lobell, Deines & Di
@@ -518,8 +531,8 @@ dry-county decomposition (2026-12-03), 0.8.1 the yield-scale test on the authors
 data (2026-12-03), 0.10.0 the estimator decomposition (2026-12-05, graded
 2026-12-07), 0.11.0 the weighting decomposition (2026-12-07, graded 2026-12-08), 0.12.0
 the identification split (2026-12-08, graded 2026-12-08) and 0.13.0 the within-window
-placebo (2026-12-09, running). On 2026-12-02 two notes sized the scale effect on national
-data (docs/scale-arithmetic.md) and set its limits against the two Lobell findings
+placebo (2026-12-09, graded 2026-12-11). On 2026-12-02 two notes sized the scale effect on
+national data (docs/scale-arithmetic.md) and set its limits against the two Lobell findings
 (docs/scale-arithmetic-lobell.md).
 
 Graded as the code graded them, without re-grading:
@@ -539,7 +552,7 @@ Graded as the code graded them, without re-grading:
 | 0.10.0 estimator decomposition | estdep-v1 | "shared: detrend, std, agg, weather, season" (soybeans R_A 1.397, R_B 0.739; Shapley agg -0.421 of -0.659, 49.93% of summed abs. values; all 32 pooled cells rise, 29 of 32 county-mean cells fall; corn agg -0.183 of -0.263) | 4 of 5 held (EP3 failed: soybean season Shapley -0.139) | 3 of 3 | [docs/result-0.10.0.md](docs/result-0.10.0.md) |
 | 0.11.0 weighting decomposition | wdecomp-v1 | soybeans "nuisance" (R_P 1.373, R_M 0.900; Shapley nuis -0.296, shift +0.045, eq -0.222; nuisance in 143 of 200 draws); corn "weighting (level-led)" (all 200 draws); soybean top quartile by weight R 1.57, rest 0.77 | 4 of 5 held (WP1 failed) | 3 of 3 | [docs/result-0.11.0.md](docs/result-0.11.0.md) |
 | 0.12.0 identification split | idsplit-v1 | soybeans "mixed" (tertiles of the change in heat variation R 1.070 / 0.854 / 0.748, reversed from IP1 in all 200 draws; identifiable 1.401, not 0.660; precision-weighted 1.131); corn "mixed" (1.110 / 0.908 / 0.843; 1.115 vs 0.858) | 3 of 5 held (IP1, IP5 failed) | 4 of 4 | [docs/result-0.12.0.md](docs/result-0.12.0.md) |
-| 0.13.0 within-window placebo | placebo-v1 | not yet run | - | - | [PREREG-PLACEBO.md](PREREG-PLACEBO.md) |
+| 0.13.0 within-window placebo | placebo-v1 | soybeans "mixed" (pattern inside 1960-1989: identifiable R 1.012, not 0.594; reversed inside 1990-2019: 0.411 vs 1.034; cross-window contrast 0.742, single-window memberships 0.740 / 0.725; "mixed" in 142, "period change" in 58 of 200 draws); corn "mixed" | 4 of 5 held (PP3 failed: tertile reversal not reproduced inside either window) | 4 of 4 | [docs/result-0.13.0.md](docs/result-0.13.0.md) |
 
 Joint verdict of 0.6.0 and 0.7.0 (pre-registered `reconcile` in `ldiff.py`, applied to the
 two graded files): "reconciled: the long-difference fall is between-state". It rests on the
@@ -547,6 +560,5 @@ direction of RC1 only (a 6% rise, p 0.64-0.72); see docs/result-0.6.0.md. Step 0
 post hoc, that this holds for the size of the change in log points and for soybeans, but
 corn's proportional fall (eta/beta) survives within states.
 
-All pre-registered steps up to 0.12.0 are graded; 0.13.0 is pre-registered and waiting for
-its job. The FSA structure check for 0.5.0 timed out on every FSA page and has not been
-re-filed. No step is ever re-graded.
+All pre-registered steps up to 0.13.0 are graded. The FSA structure check for 0.5.0 timed out
+on every FSA page and has not been re-filed. No step is ever re-graded.

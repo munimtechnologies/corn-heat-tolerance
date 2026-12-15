@@ -24,8 +24,12 @@ variation shrank most. Splitting the 60 years into four 15-year halves shows tha
 convergence between well- and poorly identified counties is two separate episodes rather than a
 trend: the poorly identified counties' loss fell once, between 1960-74 and 1975-89, and the
 well-identified counties' loss nearly doubled in 1990-2004 and then fell below every earlier
-half. Claims of adaptation or maladaptation from county panels should report the yield scale, the
-implied county weights and the sub-periods that carry the change.
+half. The county-average soybean slope zigzags between halves; removing each county's two hottest
+years per half removes the zigzag entirely, but the response does not flatten in hot years as we
+expected: within counties, losses per degree day grow with heat. Claims of adaptation or
+maladaptation from county panels should report the yield scale, the implied county weights, the
+sub-periods that carry the change and how the change moves when each county's hottest years are
+dropped.
 
 ## 1. The disagreement
 
@@ -99,19 +103,27 @@ implied county weights and the sub-periods that carry the change.
   smaller and smoother (poorly identified 1.08, 1.05, 0.92, 0.83; identifiable 0.73, 0.75, 0.88,
   0.85).
 - The all-county soybean slope zigzags: lower in 1975-89 and 2005-19, the halves that hold the
-  droughts of 1980, 1983, 1988 and 2012. That pattern is what a response that flattens in the most
-  extreme years would produce. Step 0.13.0 did not test it.
+  droughts of 1980, 1983, 1988 and 2012. Step 0.14.0 tested whether a response that flattens in the
+  most extreme years produces it.
 
-## 6. Shape or sensitivity (step 0.14.0, pre-registered, result pending)
+## 6. Shape or sensitivity (step 0.14.0)
 
-- [PREREG-SHAPE.md](../PREREG-SHAPE.md) (release v0.23.0) asks whether the zigzag is a change in the
-  shape of the heat response or a real change in sensitivity. Three arms on the same four halves
-  and common county set: base (0.13.0, checked against the published means), drop (each county's
-  two hottest years per half removed before partialling) and quad (a squared KDD term, marginal
-  effect at each county's 1960-2019 mean KDD). Zigzag index Z = ((a1+a3)-(a2+a4))/sum.
-- Registered reading for soybeans, from paired bootstrap 95th percentiles: both arms lower Z ->
-  "shape"; neither -> "sensitivity"; one -> "mixed". Predictions SP1-SP5 are listed in the
-  pre-registration. This section is filled in only from the graded output.
+- [PREREG-SHAPE.md](../PREREG-SHAPE.md) (release v0.23.0): three arms on the same four halves and
+  common county set: base (0.13.0, reproduced exactly), drop (each county's two hottest years per
+  half removed before partialling) and quad (a squared KDD term, marginal effect at each county's
+  1960-2019 mean KDD). Zigzag index Z = ((a1+a3)-(a2+a4))/sum.
+- Graded ([result-0.14.0.md](result-0.14.0.md)): gates 4 of 4; 3 of 5 predictions held; registered
+  reading "mixed" for soybeans (and corn). Soybeans: Z_base 0.183 (0.152 to 0.215); Z_drop 0.000
+  (-0.081 to 0.086), paired change -0.182 (-0.256 to -0.106); Z_quad 0.126, paired change -0.057
+  (-0.108 to +0.004). The well-identified counties' 1990-2004 spike survives both arms (S 1.68,
+  1.55). SP4 and SP5 failed: mean own curvature is negative for both crops (soybeans -0.022,
+  -0.032 to -0.016; corn -0.018, -0.020 to -0.016), so within counties the loss per degree day
+  grows with heat rather than flattening.
+- Post hoc: dropping the hottest years lowers mostly the steep halves without the big droughts
+  (soybeans 1960-74 0.87 to 0.47, 1990-2004 0.87 to 0.59; 1975-89 0.63 to 0.54, 2005-19 0.58 to
+  0.53), and own curvature is clearly negative in those halves and near zero in the drought halves,
+  in both crops. Part of the drop-arm shrinkage can be measurement-error attenuation, since the
+  steep halves had less heat variation to lose.
 
 ## 7. What this means for adaptation claims (to write)
 
@@ -122,19 +134,21 @@ implied county weights and the sub-periods that carry the change.
   1975-89. The pooled rise rests on well-identified counties whose loss spiked in 1990-2004 and
   then fell. Two 30-year windows therefore compare episodes, and a different split of the years
   can give a different sign.
+- A period's linear heat slope can rest on a few of each county's hottest years, and how much it
+  does changes between periods. Split-period comparisons should report how they move when those
+  years are dropped. The flattening-response explanation of the soybean zigzag failed.
 - Corn: on proportional scales no estimator here shows a rise; the long-difference fall is mostly
   between states (steps 0.7.0, 0.7.1).
-- Open, and the subject of step 0.14.0: whether the drought halves show a flatter response at the
-  extreme rather than lower sensitivity.
 
 ## 8. Limits (to expand)
 
-Two 30-year windows for most steps, 15-year halves in 0.13.0 (about 10 residual degrees of freedom
-per county slope, so only group means are read); one balanced sample per step; nClimGrid county
-averages, not field weather; identifiability groups differ in place and climate as well as in heat
-variation; the post hoc readings are labelled; a ratio of window coefficients describes a change,
-not adaptation. The work was carried out with AI agents working in MV2's name, and no human expert
-has checked it yet.
+Two 30-year windows for most steps, 15-year halves in 0.13.0 and 0.14.0 (about 9-10 residual
+degrees of freedom per county slope, so only group means are read); one balanced sample per step;
+nClimGrid county averages, not field weather; identifiability groups differ in place and climate as
+well as in heat variation; one curvature form and one number of dropped years in 0.14.0, and drought
+and heat coincide in the extreme years; the post hoc readings are labelled; a ratio of window
+coefficients describes a change, not adaptation. The work was carried out with AI agents working in
+MV2's name, and no human expert has checked it yet.
 
 ## Status
 

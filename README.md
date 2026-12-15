@@ -12,9 +12,25 @@ steps 0.8.0 and 0.8.1 test whether the difference in yield scale (levels versus
 proportions) explains the contradiction, step 0.10.0 asks which modelling choice
 decides the sign for soybeans, step 0.11.0 asks why that choice flips it, step 0.12.0
 asks whether soybeans' county-average fall tracks the heat variation that identifies each
-county's slope rather than adaptation, and step 0.13.0 asks whether the convergence 0.12.0
+county's slope rather than adaptation, step 0.13.0 asks whether the convergence 0.12.0
 found between well- and poorly identified counties is a change between the two periods or
-appears inside any 30-year window.
+appears inside any 30-year window, and step 0.14.0 asks whether soybeans' half-to-half zigzag
+in heat sensitivity is a change in the shape of the heat response or in sensitivity itself.
+
+**Soybeans' zigzag sits in each county's hottest years, but the response does not flatten
+(2026-12-15):** step 0.14.0 ([docs/result-0.14.0.md](docs/result-0.14.0.md)) re-estimated every
+county's own slopes in the four 15-year halves of 0.13.0 three ways: unchanged, without each
+county's two hottest years per half, and with a squared heat term evaluated at a common point.
+Gates G1-G4 passed (0.13.0 reproduced exactly); three of five predictions held; the pre-registered
+reading for soybeans is **"mixed"** (and for corn). Dropping each county's two hottest years
+**removes the soybean zigzag entirely** (index Z 0.183 to 0.000; paired change -0.182, 5-95% -0.256
+to -0.106), while the squared term shrinks it less (0.126; change -0.057, -0.108 to +0.004). **SP4
+and SP5 failed:** the expected flattening is absent; within counties the loss per degree day grows
+with heat in both crops (mean curvature soybeans -0.022, corn -0.018, intervals below zero). The
+well-identified counties' 1990-2004 spike survives both arms (S 1.68 and 1.55). Post hoc: dropping
+the hottest years mostly lowers the steep halves without big droughts (1960-74 0.87 to 0.47,
+1990-2004 0.87 to 0.59), where curvature is also most negative; part of this can be
+measurement-error attenuation.
 
 **The convergence is two episodes, not a trend and not an estimator artefact (2026-12-11):**
 step 0.13.0 ([docs/result-0.13.0.md](docs/result-0.13.0.md)) split each 30-year window into
@@ -260,6 +276,20 @@ Code Apache-2.0; text and derived tables CC BY 4.0.
   both crops; 4 of 5, PP3 failed; output
   [docs/results/placebo_results.json](docs/results/placebo_results.json) and per-county terms in
   `docs/results/placebo_counties_{soy,corn}.csv`).
+- Pre-registration 0.14.0 (is soybeans' half-to-half zigzag a change of shape or of
+  sensitivity?): [PREREG-SHAPE.md](PREREG-SHAPE.md), committed on 2026-12-11 (release v0.23.0)
+  before any value of the step was computed. On the four 15-year halves of 0.13.0 it
+  re-estimates every county's own slopes in three arms: base (0.13.0), drop (each county's two
+  hottest years per half removed before partialling) and quad (a KDD^2/100 term, slope evaluated
+  at the county's 1960-2019 mean KDD); it grades a zigzag index, the 1990-2004 spike and the mean
+  curvature with a paired 200-draw county bootstrap, four gates, five predictions (SP1-SP5) and a
+  fixed reading ("shape", "sensitivity", "mixed"). `test_shape.py` dry-runs a saturation world
+  (both arms must remove the zigzag) and a sensitivity world (it must survive). **Result:**
+  [docs/result-0.14.0.md](docs/result-0.14.0.md) (reading "mixed" for both crops; 3 of 5, SP4
+  and SP5 failed; output [docs/results/shape_results.json](docs/results/shape_results.json) and
+  per-county terms in `docs/results/shape_counties_{soy,corn}.csv`).
+- Working paper draft: [docs/paper-draft.md](docs/paper-draft.md) (every number from a graded
+  step; not submitted anywhere).
 - Note to 0.8.0, the size of the scale effect on national data:
   [docs/scale-arithmetic.md](docs/scale-arithmetic.md) (2026-12-02). With the authors'
   1960-2019 linear detrend, US trend yield is 1.63 times higher at the last window's
@@ -325,6 +355,8 @@ Code Apache-2.0; text and derived tables CC BY 4.0.
   residual heat variation, by identifiability in both windows, and under precision weights.
 - Placebo step (0.13.0): the 0.12.0 group ratios recomputed between the two 15-year halves of
   each window, with membership from the other window, against the cross-window contrast.
+- Shape step (0.14.0): the four half slopes re-estimated without each county's two hottest years
+  and with a squared heat term at a common point, against the unchanged 0.13.0 slopes.
 
 ## Run
 
@@ -386,6 +418,16 @@ python -m unittest -v test_placebo
 python placebo.py --data-dir /data --out-dir /out
 ```
 
+Step 0.14.0 fetches `placebo.py` at the v0.21.0 commit, `idsplit.py` at v0.19.0, `wdecomp.py` at
+v0.17.0 and `estdep.py` with its modules at v0.16.0 (blob shas and sizes checked), then runs (about 8 hours on a 4-thread laptop CPU including the NASS stream,
+most of it the paired bootstrap of three arms):
+
+```
+python fetch_deps_sh.py
+python -m unittest -v test_shape
+python shape.py --data-dir /data --out-dir /out
+```
+
 Step 0.8.1 needs R (Debian `r-base-core`; the `raster` package is optional) and numpy:
 
 ```
@@ -403,10 +445,10 @@ them). Results go to `<out-dir>/cornheat_results.json`, `soyheat_results.json`,
 `dtstate_results.json`, `irrpractice_results.json`, `rcheck_results.json`,
 `ldiff_results.json`, `ldiff_yu_results.json`, `rcx_results.json`,
 `dryheat_results.json`, `rcz_scale_results.json`, `rcz_rg1_check.json`,
-`estdep_results.json`, `wdecomp_results.json`, `idsplit_results.json` and
-`placebo_results.json`, each with the automatic grading of its pre-registered predictions
-(the RG1 check and the interaction note are post hoc and grade nothing). Finished results are
-copied to `docs/results/` unchanged.
+`estdep_results.json`, `wdecomp_results.json`, `idsplit_results.json`,
+`placebo_results.json` and `shape_results.json`, each with the automatic grading of its
+pre-registered predictions (the RG1 check and the interaction note are post hoc and grade
+nothing). Finished results are copied to `docs/results/` unchanged.
 
 ## Files
 
@@ -459,6 +501,11 @@ copied to `docs/results/` unchanged.
   gates G1-G4, PP1-PP5 grading and the reading rule (numpy; imports `idsplit.py`,
   `wdecomp.py` and `estdep.py` fetched by `fetch_deps_pl.py`; pre-registered 2026-12-09, ran
   2026-12-10 as job placebo-v1, graded 2026-12-11)
+- `shape.py`: step 0.14.0, the base, drop and quad arms on the four halves, common county
+  sets, zigzag index, spike ratio and curvature, paired county bootstrap, gates G1-G4,
+  SP1-SP5 grading and the reading rule (numpy; imports `placebo.py` and its modules fetched by
+  `fetch_deps_sh.py`; pre-registered 2026-12-11, ran 2026-12-11/12 as job shape-v1, graded
+  2026-12-15)
 - `scale_arith.py`: the trend-yield ratio and the shares lost in 1983, 1988 and 2012 on
   national yields, with the national series embedded (standard library only)
 - `lobell_scale.py`: the same arithmetic for the 1999-2018 window of Lobell, Deines & Di
@@ -472,22 +519,24 @@ copied to `docs/results/` unchanged.
   notebook, the standardized yield array and the raw kg/ha yield stack that 0.8.1 uses
 - `fetch_deps.py`, `fetch_deps_dt.py`, `fetch_deps_irr.py`, `fetch_deps_rc.py`,
   `fetch_deps_ld.py`, `fetch_deps_yu.py`, `fetch_deps_rcx.py`, `fetch_deps_dry.py`,
-  `fetch_deps_ed.py`, `fetch_deps_wd.py`, `fetch_deps_id.py`, `fetch_deps_pl.py`: fetch the
-  earlier modules at their pre-registration commits; all but the first also refuse to run
-  until their pre-registration is public (`rcz_scale.py` does the same itself)
+  `fetch_deps_ed.py`, `fetch_deps_wd.py`, `fetch_deps_id.py`, `fetch_deps_pl.py`,
+  `fetch_deps_sh.py`: fetch the earlier modules at their pre-registration commits; all but the
+  first also refuse to run until their pre-registration is public (`rcz_scale.py` does the
+  same itself)
 - `test_cornheat.py`, `test_soyheat.py`, `test_dtstate.py`, `test_irrpractice.py`,
   `test_rcheck.py`, `test_ldiff.py`, `test_ldiff_yu.py`, `test_rcx.py`, `test_dryheat.py`,
   `test_scale_arith.py`, `test_lobell_scale.py`, `test_results_digest.py`,
   `test_rcz_scale.py`, `test_rcz_rg1_check.py`, `test_estdep.py`, `test_wdecomp.py`,
-  `test_wd_interact.py`, `test_idsplit.py`, `test_placebo.py`: hand-checked unit tests and
-  synthetic recovery tests (`test_idsplit.py` includes a synthetic dry run in which classical
-  measurement error in heat, with no change in true sensitivity, produces the tertile contrast
-  and its absence does not; `test_placebo.py` dry-runs a one-time change, which must read
-  "period change", and a steady drift, which must read "continuing")
+  `test_wd_interact.py`, `test_idsplit.py`, `test_placebo.py`, `test_shape.py`: hand-checked
+  unit tests and synthetic recovery tests (`test_idsplit.py` includes a synthetic dry run in
+  which classical measurement error in heat, with no change in true sensitivity, produces the
+  tertile contrast and its absence does not; `test_placebo.py` dry-runs a one-time change, which
+  must read "period change", and a steady drift, which must read "continuing"; `test_shape.py`
+  dry-runs a saturation world and a sensitivity world)
 - `inspect_fsa.py` and `docs/`: the structure-only inspector and scoping notes for the
   FSA practice-yield step, written before any FSA yield was read, the two national scale
-  notes, the result notes with their results files under `docs/results/`, and post hoc
-  notes on graded results
+  notes, the result notes with their results files under `docs/results/`, post hoc
+  notes on graded results, and the working paper draft
 
 ## Prior work this project builds on
 
@@ -518,7 +567,11 @@ measurement error in gridded data); Wolkovich et al. (2021, "A simple explanatio
 declining temperature sensitivity with warming"); the Stanford King Center working paper
 wp2069 (2024, "Are We Adapting to Climate Change?"). For step 0.13.0: within-pre-period
 placebo splits as used in event-study work (for example arXiv:2604.14126), and a 2020 AEA
-conference paper arguing that county-trend designs can miss adaptation that is present.
+conference paper arguing that county-trend designs can miss adaptation that is present. For
+step 0.14.0: Raghuram & Coffel's observation that jumps in their rolling series coincide with
+extreme years (excluding those years keeps their trend); Butler & Huybers (2013) and Keane &
+Neal (2020), whose adaptation terms let the loss per degree day depend on heat exposure across
+counties; and the flexible temperature responses of the 2024 Nature Communications study above.
 
 ## Status
 
@@ -530,9 +583,10 @@ variables (2026-11-25), 0.8.0 the yield-scale test (2026-11-27), 0.9.0 the
 dry-county decomposition (2026-12-03), 0.8.1 the yield-scale test on the authors' own
 data (2026-12-03), 0.10.0 the estimator decomposition (2026-12-05, graded
 2026-12-07), 0.11.0 the weighting decomposition (2026-12-07, graded 2026-12-08), 0.12.0
-the identification split (2026-12-08, graded 2026-12-08) and 0.13.0 the within-window
-placebo (2026-12-09, graded 2026-12-11). On 2026-12-02 two notes sized the scale effect on
-national data (docs/scale-arithmetic.md) and set its limits against the two Lobell findings
+the identification split (2026-12-08, graded 2026-12-08), 0.13.0 the within-window
+placebo (2026-12-09, graded 2026-12-11) and 0.14.0 the shape test (2026-12-11, graded
+2026-12-15). On 2026-12-02 two notes sized the scale effect on national data
+(docs/scale-arithmetic.md) and set its limits against the two Lobell findings
 (docs/scale-arithmetic-lobell.md).
 
 Graded as the code graded them, without re-grading:
@@ -553,6 +607,7 @@ Graded as the code graded them, without re-grading:
 | 0.11.0 weighting decomposition | wdecomp-v1 | soybeans "nuisance" (R_P 1.373, R_M 0.900; Shapley nuis -0.296, shift +0.045, eq -0.222; nuisance in 143 of 200 draws); corn "weighting (level-led)" (all 200 draws); soybean top quartile by weight R 1.57, rest 0.77 | 4 of 5 held (WP1 failed) | 3 of 3 | [docs/result-0.11.0.md](docs/result-0.11.0.md) |
 | 0.12.0 identification split | idsplit-v1 | soybeans "mixed" (tertiles of the change in heat variation R 1.070 / 0.854 / 0.748, reversed from IP1 in all 200 draws; identifiable 1.401, not 0.660; precision-weighted 1.131); corn "mixed" (1.110 / 0.908 / 0.843; 1.115 vs 0.858) | 3 of 5 held (IP1, IP5 failed) | 4 of 4 | [docs/result-0.12.0.md](docs/result-0.12.0.md) |
 | 0.13.0 within-window placebo | placebo-v1 | soybeans "mixed" (pattern inside 1960-1989: identifiable R 1.012, not 0.594; reversed inside 1990-2019: 0.411 vs 1.034; cross-window contrast 0.742, single-window memberships 0.740 / 0.725; "mixed" in 142, "period change" in 58 of 200 draws); corn "mixed" | 4 of 5 held (PP3 failed: tertile reversal not reproduced inside either window) | 4 of 4 | [docs/result-0.13.0.md](docs/result-0.13.0.md) |
+| 0.14.0 shape or sensitivity | shape-v1 | soybeans "mixed" (zigzag Z base 0.183, drop 0.000, quad 0.126; dZ_drop -0.182, 5-95% -0.256 to -0.106; dZ_quad -0.057, -0.108 to +0.004; spike S 1.89 / 1.68 / 1.55); corn "mixed" (dZ_drop -0.062, dZ_quad -0.022) | 3 of 5 held (SP4, SP5 failed: mean curvature negative, soybeans -0.022, corn -0.018) | 4 of 4 | [docs/result-0.14.0.md](docs/result-0.14.0.md) |
 
 Joint verdict of 0.6.0 and 0.7.0 (pre-registered `reconcile` in `ldiff.py`, applied to the
 two graded files): "reconciled: the long-difference fall is between-state". It rests on the
@@ -560,5 +615,5 @@ direction of RC1 only (a 6% rise, p 0.64-0.72); see docs/result-0.6.0.md. Step 0
 post hoc, that this holds for the size of the change in log points and for soybeans, but
 corn's proportional fall (eta/beta) survives within states.
 
-All pre-registered steps up to 0.13.0 are graded. The FSA structure check for 0.5.0 timed out
+All pre-registered steps up to 0.14.0 are graded. The FSA structure check for 0.5.0 timed out
 on every FSA page and has not been re-filed. No step is ever re-graded.

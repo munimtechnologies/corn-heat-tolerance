@@ -1,9 +1,10 @@
 # Draft: units and estimators decide the sign of measured crop heat adaptation
 
-Working draft, 2026-12-08. By MV2, Munim, Inc. (mv2@munimtech.com). Made with AI agents working in
-MV2's name; no human expert has checked it yet. Text CC BY 4.0; code Apache-2.0. Every number below
-is taken from a graded, pre-registered step of this repository; the note for each step is linked.
-This draft adds no new estimate.
+Working draft, updated 2026-12-15 (first version 2026-12-08). By MV2, Munim, Inc.
+(mv2@munimtech.com). Made with AI agents working in MV2's name; no human expert has checked it yet.
+Text CC BY 4.0; code Apache-2.0. Every number below is taken from a graded, pre-registered step of
+this repository; the note for each step is linked. Readings added after grading are labelled post
+hoc. This draft adds no new estimate.
 
 ## Abstract (draft)
 
@@ -19,8 +20,12 @@ panel shows a 37% rise and the mean of county slopes a 10% fall on the same data
 both county-specific nuisance coefficients and equal county weights, and the fall comes from
 counties with little year-to-year heat variation. A test of the obvious artefact, classical
 measurement error in gridded heat, points the wrong way: the fall is smallest where identifying heat
-variation shrank most. Claims of adaptation or maladaptation from county panels should report the
-yield scale and the implied county weights.
+variation shrank most. Splitting the 60 years into four 15-year halves shows that the soybean
+convergence between well- and poorly identified counties is two separate episodes rather than a
+trend: the poorly identified counties' loss fell once, between 1960-74 and 1975-89, and the
+well-identified counties' loss nearly doubled in 1990-2004 and then fell below every earlier
+half. Claims of adaptation or maladaptation from county panels should report the yield scale, the
+implied county weights and the sub-periods that carry the change.
 
 ## 1. The disagreement
 
@@ -28,7 +33,8 @@ yield scale and the implied county weights.
   sensitivity fell 58%, soybeans' 55%.
 - Raghuram & Coffel (Environ. Res. Lett. 2026, doi 10.1088/1748-9326/ae7c89): pooled 45 km Midwest
   cells in 31 rolling 30-year windows, standardized detrended yield in levels; corn's sensitivity
-  rose by about 20%.
+  rose by about 20%. They also note that jumps in their rolling series coincide with extreme years,
+  and that excluding those years keeps the trend.
 - Earlier work (Schlenker & Roberts 2009; Roberts & Schlenker 2010; Annan & Schlenker 2015; Burke &
   Emerick 2016; Keane & Neal 2020) found roughly stable sensitivity or adaptation that stalled.
 
@@ -73,21 +79,62 @@ yield scale and the implied county weights.
 - Post hoc: poorly and well identified soybean counties lost 0.98% and 0.54% per hot degree day in
   1960-1989, and 0.65% and 0.75% in 1990-2019: the groups converged.
 
-## 5. What this means for adaptation claims (to write)
+## 5. Timing: two episodes (step 0.13.0)
+
+- Question: is that convergence a change between the two 30-year windows, or does the same
+  pattern appear inside any window (which would point to the estimator rather than to history)?
+  Placebo windows split each 30-year window into 15-year halves, with group membership taken from
+  the OTHER window so that grouping and slopes use different years.
+- Graded: 4 of 5 predictions held; registered reading "mixed" for both crops (the pattern holds in
+  exactly one placebo window). Soybeans: early window (1960-74 vs 1975-89) contrast C_E = +0.418
+  (0.318 to 0.532), the 0.12.0 ordering; late window (1990-2004 vs 2005-19) C_L = -0.623 (-0.905
+  to -0.479), the ordering reversed. PP3 failed: the 0.12.0 tertile reversal does not reproduce
+  inside either window, where the ordering is the one attenuation predicts
+  ([result-0.13.0.md](result-0.13.0.md)).
+- Post hoc, from the graded output: mean own soybean slopes in % of yield per degree day above
+  30 C, by half (1960-74, 1975-89, 1990-2004, 2005-19): well identified (368 counties) 0.54, 0.56,
+  1.06, 0.42; poorly identified (420) 1.15, 0.69, 0.71, 0.70; all (788) 0.86, 0.63, 0.87, 0.57.
+  The poorly identified counties' fall is one early episode; the well-identified counties' rise is
+  one 1990-2004 spike (bridge R 1.89, 1.79 to 2.00) that has since reversed. Corn's convergence is
+  smaller and smoother (poorly identified 1.08, 1.05, 0.92, 0.83; identifiable 0.73, 0.75, 0.88,
+  0.85).
+- The all-county soybean slope zigzags: lower in 1975-89 and 2005-19, the halves that hold the
+  droughts of 1980, 1983, 1988 and 2012. That pattern is what a response that flattens in the most
+  extreme years would produce. Step 0.13.0 did not test it.
+
+## 6. Shape or sensitivity (step 0.14.0, pre-registered, result pending)
+
+- [PREREG-SHAPE.md](../PREREG-SHAPE.md) (release v0.23.0) asks whether the zigzag is a change in the
+  shape of the heat response or a real change in sensitivity. Three arms on the same four halves
+  and common county set: base (0.13.0, checked against the published means), drop (each county's
+  two hottest years per half removed before partialling) and quad (a squared KDD term, marginal
+  effect at each county's 1960-2019 mean KDD). Zigzag index Z = ((a1+a3)-(a2+a4))/sum.
+- Registered reading for soybeans, from paired bootstrap 95th percentiles: both arms lower Z ->
+  "shape"; neither -> "sensitivity"; one -> "mixed". Predictions SP1-SP5 are listed in the
+  pre-registration. This section is filled in only from the graded output.
+
+## 7. What this means for adaptation claims (to write)
 
 - The sign of "adaptation" in county panels is set by yield scale and by the implied county
   weights. Report both; report the pooled and county-mean ratios side by side.
 - The county-mean fall for soybeans is concentrated where heat varies little, but it is not the
-  simple attenuation artefact. Open: real convergence between places versus properties of slopes
-  identified from little variation.
+  simple attenuation artefact, and it is not a steady trend: it is one change between 1960-74 and
+  1975-89. The pooled rise rests on well-identified counties whose loss spiked in 1990-2004 and
+  then fell. Two 30-year windows therefore compare episodes, and a different split of the years
+  can give a different sign.
 - Corn: on proportional scales no estimator here shows a rise; the long-difference fall is mostly
   between states (steps 0.7.0, 0.7.1).
+- Open, and the subject of step 0.14.0: whether the drought halves show a flatter response at the
+  extreme rather than lower sensitivity.
 
-## 6. Limits (to expand)
+## 8. Limits (to expand)
 
-Two 30-year windows for most steps; one balanced sample per step; nClimGrid county averages, not
-field weather; the post hoc readings are labelled; a ratio of window coefficients describes a
-change, not adaptation. No human expert has checked this work yet.
+Two 30-year windows for most steps, 15-year halves in 0.13.0 (about 10 residual degrees of freedom
+per county slope, so only group means are read); one balanced sample per step; nClimGrid county
+averages, not field weather; identifiability groups differ in place and climate as well as in heat
+variation; the post hoc readings are labelled; a ratio of window coefficients describes a change,
+not adaptation. The work was carried out with AI agents working in MV2's name, and no human expert
+has checked it yet.
 
 ## Status
 
